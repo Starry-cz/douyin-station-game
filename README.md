@@ -1,4 +1,4 @@
-![抖音小站游戏工坊 · 从选题到竖屏 H5 游戏](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/11e1883ecf00ef0dcc4f3f86e910fd832a5983a3/docs/workshop.jpg)
+![抖音小站游戏工坊 · 从一个好点子，到能在手机上玩的游戏](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/bc975de8debd2a5073db86e897f852c51a832f44/docs/workshop.jpg)
 
 <p align="center">
   <a href="https://github.com/Starry-cz/douyin-station-game/releases/latest/download/douyin-station-game.zip"><strong>下载 Skill</strong></a> ·
@@ -6,7 +6,7 @@
   <a href="skills/douyin-station-game/references">补充资料</a>
 </p>
 
-用 AI 为抖音小站制作竖屏 H5 游戏。先选题、定方案，再准备美术、配音和音效。素材确认后开发原型，测试通过后交付。**每一步都由你确认。**
+用 AI 为抖音小站设计和制作游戏。可以只做选题、改进已有玩法，也可以从一个点子开始，逐步做出完整游戏。
 
 ## 使用方法
 
@@ -29,3 +29,16 @@ npx skills add Starry-cz/douyin-station-game --skill douyin-station-game
 以下是用这套 Skill 开发的部分游戏。
 
 ![小游戏合集](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/game-gallery.png)
+
+## 游戏开发流程
+
+完整开发分为 [12 步](skills/douyin-station-game/references/workflow.md#十二个确认点)。**每一步都等你确认后再继续。**
+
+| 阶段 | Skill 帮你做什么 | 确认点 |
+| --- | --- | --- |
+| 01‑02 选题 | 调研国内外游戏，比较选题，写一页初步方案 | 做哪款，给谁玩 |
+| 03‑04 玩法 | 推演一局，设计关卡、难度、成长或剧情分支 | 操作与重玩理由 |
+| 05‑06 定稿 | 选画风和技术方案，列素材清单，完成最终策划案 | 定稿与原型范围 |
+| 07‑08 原型 | 制作角色、场景、配乐和音效，按需配音，确认后开发原型 | 先看图试听，再试手感 |
+| 09‑10 试玩 | 补齐关卡、剧情和素材，串起开局、进度与结局 | 全程能否顺畅玩完 |
+| 11‑12 交付 | 测试操作、性能和存档，调优后交付，按需做投稿预检 | 修复效果与成品 |
