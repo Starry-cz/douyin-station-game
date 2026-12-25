@@ -26,10 +26,6 @@ npx skills add Starry-cz/douyin-station-game --skill douyin-station-game
 
 ## 作者作品
 
-**小游戏合集**
+以下是用这套 Skill 开发的部分游戏。
 
-![小游戏合集，包括大席开抢、捏爆周一和画圈捕鱼等作品](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/game-gallery.png)
-
-**放榜那天 · 人生模拟器**
-
-![放榜那天，成绩单旁有五条可选的人生路线](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/results-day.png)
+![小游戏合集](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/game-gallery.png)
