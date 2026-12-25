@@ -21,13 +21,13 @@
 
 合集里有 33 款游戏。《大席开抢》要抢在对手前面夹菜，《这一网有条大鱼》则要找准时机画圈收网。[查看合集大图](docs/game-gallery.png)
 
-![小游戏合集，包括大席开抢、捏爆周一和画圈捕鱼等作品](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/main/docs/game-gallery.png)
+![小游戏合集，包括大席开抢、捏爆周一和画圈捕鱼等作品](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/game-gallery.png)
 
 ### 放榜那天
 
 中考 216 分，爸妈的直播间又等着清货。是先去读职校、跟师傅学一门手艺，还是跟家人出摊？这次选择从一张成绩单开始。[查看放榜日大图](docs/results-day.png)
 
-![放榜那天，成绩单旁有五条可选的人生路线](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/main/docs/results-day.png)
+![放榜那天，成绩单旁有五条可选的人生路线](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/55c7c0ef00f331944a4c373cdfd819bba2f905cc/docs/results-day.png)
 
 ## 快速安装
 
