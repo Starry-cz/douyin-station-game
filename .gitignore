@@ -1,0 +1,28 @@
+# Local state and generated files
+.DS_Store
+Thumbs.db
+.env
+.env.*
+__pycache__/
+*.py[cod]
+node_modules/
+work/
+*.log
+*.zip
+
+# Only skill sources and documentation belong in this repository.
+/验证/
+**/assets/arcade/games/
+**/assets/arcade/images/
+**/work/
+**/阶段记录.jsonl
+**/batch.json
+*.bundle
+*.wav
+*.mp3
+*.ogg
+*.png
+*.jpg
+*.webp
+!docs/game-gallery.png
+!docs/results-day.png

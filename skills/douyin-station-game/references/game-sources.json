@@ -1,0 +1,134 @@
+{
+  "dev": {
+    "repo": "gamedev-skills/awesome-gamedev-agent-skills", "ref": "2edd54a2af7234030770e862b155057df79988be",
+    "dirs": {
+      ".": ["router"],
+      "skills/disciplines": ["ai-behavior-trees-utility-ai", "audio-design", "camera-systems", "create-game-assets", "dialogue-systems", "game-ai", "game-feel", "game-ui-ux", "game-visuals", "input-systems", "level-design", "performance-optimization", "physics-tuning", "procedural-gen", "save-systems", "shader-programming"],
+      "skills/ebitengine": ["ebitengine-game"],
+      "skills/genres": ["card-game", "fps-shooter", "platformer", "puzzle", "roguelike", "rpg", "survival-crafting", "tower-defense", "visual-novel"],
+      "skills/godot": ["godot-2d-movement", "godot-3d-essentials", "godot-animation", "godot-audio", "godot-csharp", "godot-export", "godot-gdscript-headless-testing", "godot-gdscript", "godot-multiplayer", "godot-nodes-scenes", "godot-physics", "godot-resources", "godot-shaders", "godot-signals-groups", "godot-tilemap", "godot-ui-control"],
+      "skills/other-engines": ["bevy-ecs", "defold-core", "love2d-core", "pygame-core", "roblox-characters", "roblox-datastores", "roblox-luau", "roblox-networking", "roblox-physics", "roblox-simulator-economy", "roblox-studio-workflow", "roblox-ui"],
+      "skills/unity": ["unity-animation", "unity-build-pipeline", "unity-build-size", "unity-csharp-scripting", "unity-input-system", "unity-navmesh", "unity-physics", "unity-scriptableobjects", "unity-tilemap-2d"],
+      "skills/unreal": ["unreal-behavior-trees", "unreal-blueprints", "unreal-cpp-gameplay", "unreal-enhanced-input", "unreal-niagara", "unreal-packaging"],
+      "skills/web-engines": ["phaser-arcade-physics", "phaser-core", "pixijs-rendering", "threejs-gltf-loading", "threejs-materials-lighting", "threejs-scene-setup", "web-game-playtest"],
+      "skills/workflows": ["game-docs", "game-jam", "game-loop", "itch-publish", "prototype-fast", "steam-publish"]
+    }
+  },
+  "studio": {
+    "repo": "Donchitos/Claude-Code-Game-Studios", "ref": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a",
+    "dirs": {
+      ".claude/skills": ["architecture-review", "art-bible", "asset-audit", "asset-spec", "balance-check", "brainstorm", "consistency-check", "content-audit", "design-review", "map-systems", "playtest-report", "prototype", "qa-plan", "quick-design", "regression-suite", "scope-check", "test-evidence-review", "ux-review"]
+    }
+  },
+  "anything": {
+    "repo": "HKUDS/Game-Anything", "ref": "fa16c024ec3bcb3fb3315b3957f7c8ffe0228d47",
+    "dirs": {
+      "integrations/skills": ["ga-accessibility", "ga-art-direction", "ga-art-polish", "ga-art-review", "ga-blind-playtest", "ga-domain", "ga-economy-balance", "ga-game-design", "ga-interactions", "ga-level-design", "ga-narrative", "ga-npc-behavior", "ga-playtest-research", "ga-procedural-content", "ga-qa", "ga-save-progression", "ga-simulation", "ga-ux-flow"]
+    }
+  },
+  "novel": {
+    "repo": "zenstory-ai/novel-to-game", "ref": "6f0898a074182f6153abbb62fd0b2911f9fa7276",
+    "dirs": {
+      "skills": ["game-design", "game-qa", "novel-game-analyze"]
+    }
+  },
+  "saku": {
+    "repo": "kociden/sakurai-skill", "ref": "bc9890090e89984bfe3df1fc4d1f28a93618184d",
+    "dirs": {
+      "skills": ["sakurai"]
+    }
+  },
+  "web": {
+    "repo": "openai/plugins", "ref": "e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3",
+    "dirs": {
+      "plugins/game-studio/skills": ["game-playtest", "game-ui-frontend", "phaser-2d-game", "react-three-fiber-game", "sprite-pipeline", "three-webgl-game", "web-3d-asset-pipeline", "web-game-foundations"]
+    }
+  },
+  "three": {
+    "repo": "CloudAI-X/threejs-skills", "ref": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+    "dirs": {
+      "skills": ["threejs-animation", "threejs-asset-pipeline", "threejs-audio", "threejs-exporters", "threejs-fundamentals", "threejs-geometry", "threejs-interaction", "threejs-labels", "threejs-lighting", "threejs-loaders", "threejs-materials", "threejs-performance", "threejs-physics", "threejs-postprocessing", "threejs-react-three-fiber", "threejs-shaders", "threejs-textures", "threejs-webxr"]
+    }
+  },
+  "threegame": {
+    "repo": "majidmanzarpour/threejs-game-skills", "ref": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+    "dirs": {
+      "skills": ["threejs-aaa-graphics-builder", "threejs-aaa-vfx-builder", "threejs-debug-profiler", "threejs-game-ui-designer", "threejs-gameplay-systems", "threejs-qa-release"]
+    }
+  },
+  "blender": {
+    "repo": "majidmanzarpour/blender-game-skills", "ref": "f5a1a73aad4a75911185df76dcafd60b1a506c6d",
+    "dirs": {
+      "skills": ["blender-image-to-3d"]
+    }
+  },
+  "forge": {
+    "repo": "0x0funky/agent-sprite-forge", "ref": "5375f7d274acc40ef20638d9bcc9777dc6eba599",
+    "dirs": {
+      "skills": ["generate2dmap", "generate2dsprite", "video2dsprite"]
+    }
+  },
+  "spr": {
+    "repo": "aldegad/sprite-gen", "ref": "927b393b3a105346d21c9feff90345974e3d4d62",
+    "dirs": {
+      "@": ["sprite-gen"]
+    }
+  },
+  "nb": {
+    "repo": "cayden970207/nb3-pixel-character-craft", "ref": "519beae0b306bdc26e19b371b8ad16fd8456d641",
+    "dirs": {
+      "@": ["nb3-pixel-character-craft"]
+    }
+  },
+  "px": {
+    "repo": "patch-gg/pixelfx", "ref": "5294518ce7c72e48b6100a744596e0acf57f2826",
+    "dirs": {
+      "skills": ["pixelfx"]
+    }
+  },
+  "game3a": {
+    "repo": "OpenDCAI/GameFactory-3A", "ref": "3c30d5256f3c7adf5b992eda8091b12e8967e869",
+    "dirs": {
+      "agent_skills": ["game-feel"]
+    }
+  },
+  "craft": {
+    "repo": "ndragun92/gamedev-craft", "ref": "7a85bc13fb0fb1f7b204b708a34e40b99a67e4a5",
+    "dirs": {
+      "skills": ["gamedev-craft-character-animation", "gamedev-craft-controls", "gamedev-craft-coop", "gamedev-craft-encounters", "gamedev-craft-feedback", "gamedev-craft-frame-pacing", "gamedev-craft-level-design", "gamedev-craft-loading", "gamedev-craft-loot", "gamedev-craft-movement", "gamedev-craft-onboarding", "gamedev-craft-playtesting", "gamedev-craft-recovery", "gamedev-craft-visual-readability"]
+    }
+  },
+  "god": {
+    "repo": "htdt/godogen", "ref": "07eaa1d11e82dc15bfdee1fcda994ec09cb6d965", "branch": "master",
+    "dirs": {
+      "skills": ["asset-gen", "engine-guide"]
+    }
+  },
+  "open": {
+    "repo": "nexu-io/opengame", "ref": "d71b00853d37a7319fc95997d328b709c8e8895f",
+    "dirs": {
+      "skills": ["opengame"]
+    }
+  },
+  "omg": {
+    "repo": "WhiteTowerAI/ohmygame", "ref": "de82439243df01f3161d3e018b9fd0daf44768fd",
+    "dirs": {
+      "plugins/aseprite/skills": ["aseprite-assets"],
+      "plugins/blender/skills": ["blender-assets"],
+      "plugins/tiled/skills": ["tiled-maps"],
+      "skills": ["ohmygame"]
+    }
+  },
+  "anth": {
+    "repo": "anthropics/skills", "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "dirs": {
+      "skills": ["webapp-testing"]
+    }
+  },
+  "ag": {
+    "repo": "vudovn/ag-kit", "ref": "549ba3dc2eb1d40fccb5b6d792eba4101c80cd69",
+    "dirs": {
+      ".agents/skills/game-development": ["2d-games", "3d-games", "game-art", "game-audio", "game-design", "mobile-games", "web-games"]
+    }
+  }
+}

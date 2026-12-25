@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>从第一眼到下一局 · 互动玩法观察手册</title>
+<style>
+:root{--ink:#102f2b;--text:#38504b;--bg:#faf9f3;--panel:#fffefa;--muted:#557068;--green:#125c49;--line:#d8e1d8;--orange:#b84626;--rim:22px;--serif:"Songti SC","STSong","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.75 "Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1360px;margin:auto;padding-inline:clamp(18px,5vw,70px)}
+[hidden]{display:none!important}
+a,button,input,select{font:inherit;color:inherit;outline-offset:4px}
+a{text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#39746366}a:hover{text-decoration-color:currentColor}
+button,select,summary{cursor:pointer}button{background:none;border:none}
+strong,b,h1,h2,h3{font-weight:800}
+h1,h2,h3,h4,p,figure{margin:0}
+header,.row,nav,.stats,.tabs,.links,footer{display:flex;align-items:center;gap:12px}
+header{height:78px;justify-content:space-between;font-weight:800;letter-spacing:.05em;font-size:17px}
+.logo{display:flex;align-items:center;gap:11px}
+.logo svg{width:36px}
+.entry,.game{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:white;background:var(--ink);border-radius:50px;padding:9px 19px;font-size:14px;text-decoration:none}
+.entry:hover{background:var(--green)}
+#hero{background:#0c4037;color:#fff9e5;border-radius:30px;padding:clamp(25px,3.5vw,54px);display:grid;grid-template-columns:1.43fr 1fr;gap:36px;position:relative;isolation:isolate;overflow:hidden;align-items:center}
+.kicker,.label{font:800 13px/1.6 "Microsoft YaHei",sans-serif;letter-spacing:.08em}
+.kicker{color:#ceecb3;display:flex;gap:12px;align-items:center}.kicker:before{content:'';width:26px;height:2px;background:#ceecb3}
+h1{font-size:clamp(38px,4.55vw,63px);letter-spacing:-.035em;line-height:1.28;margin:18px 0}
+h1 span{color:#ffd689}
+#intro{color:#e4efe3;font-size:clamp(14px,1.3vw,18px);max-width:620px}
+#fan{position:relative;min-height:224px;isolation:isolate;align-self:stretch;display:flex;align-items:center;justify-content:center}
+#fan:before{content:"";position:absolute;z-index:-1;width:70%;aspect-ratio:1;border-radius:50%;border:1px solid #f6ffdd22;box-shadow:0 0 0 42px #b3f59308,0 0 0 82px #b3f59307}
+#fan a{position:absolute;background:#fcfaf0;border:5px solid #fffae8;border-radius:13px;box-shadow:0 14px 20px #051c2460;overflow:hidden;width:47%;max-width:190px;transition:scale .24s;aspect-ratio:.91}
+#fan img{width:100%;height:100%;object-fit:contain}
+#fan a:nth-child(1){transform:translateX(-53%) rotate(-17deg)}
+#fan a:nth-child(2){transform:translateX(53%) rotate(15deg)}
+#fan a:nth-child(3){transform:translateY(-3%) rotate(-3deg)}
+#fan a:hover,#fan a:focus-visible{scale:1.09;z-index:2}
+#fan b{font-size:92px;color:#ffd689;font-family:var(--serif)}
+.stats{column-gap:28px;margin-top:22px;color:#d9e8db;font-size:13px}
+.stats strong{color:#fff6ce;font-size:25px;margin-right:6px}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);padding-top:15px;gap:0}
+nav small{color:var(--muted)}
+.tabs{gap:28px;flex-wrap:wrap}
+.tabs button{display:block;padding:15px 0 16px;position:relative;font-size:18px;white-space:nowrap;font-weight:750;color:#657972}
+.tabs [aria-pressed=true]{color:var(--ink)}
+.tabs [aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;background:var(--orange);height:4px;left:0;right:0;border-radius:8px}
+section{padding:32px 0 16px}
+h2{font-size:clamp(23px,2.6vw,34px);line-height:1.5;letter-spacing:-.02em}
+.sub{margin:6px 0 23px;color:var(--text);max-width:880px;font-size:15px}
+#patterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article,.panel{border:1px solid var(--line);border-radius:var(--rim);background:var(--panel);padding:clamp(20px,2.3vw,30px)}
+article{display:flex;flex-direction:column}
+article .row,.headline{justify-content:space-between;align-items:flex-start}
+h3{font-size:22px;line-height:1.4;letter-spacing:-.01em}
+h4{margin-bottom:10px;font-size:19px}
+.num{font:italic 28px/1 Georgia;color:#9a6a36}
+.ask{font-weight:700;color:var(--orange);font-size:16px;margin:10px 0 14px}
+.find{color:var(--text);margin-bottom:8px;font-size:15px}
+.refer{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:13px;margin:0 0 18px}
+.refer a{color:var(--green);overflow-wrap:anywhere}
+.rule{margin-top:7px;font-size:15px}
+.label{color:var(--green);background:#e3f2e2;margin-right:7px;border-radius:5px;padding:3px 6px;white-space:nowrap;letter-spacing:0}
+.rule+.rule .label{color:#92432a;background:#fbe8da}
+.play{margin-top:auto;padding-top:20px}
+.links{flex-wrap:wrap;gap:6px}
+.game{background:#f5f2e7;color:var(--ink);padding:7px 12px;font-size:13px;font-weight:700;min-height:38px}
+.game:hover{background:#e4eedf}
+.next{background:#edeee5;border:none;justify-content:center}
+.next p{color:var(--text);margin:14px 0 20px;font-size:15px}
+.next button{margin-right:auto}
+.filters{border-radius:18px;background:#e7ece3;padding:12px;display:grid;gap:10px;grid-template-columns:minmax(180px,1fr) minmax(120px,210px) minmax(125px,210px) max-content}
+input,select{box-sizing:border-box;padding:8px 12px;border:1px solid #d1ddd0;border-radius:10px;background:#fffefa;min-height:47px;width:100%;min-width:0}
+#reset{font-weight:700;padding:8px 14px;min-height:44px}
+#tally{margin:15px 0;justify-content:space-between;font-size:14px;color:var(--text)}
+#records{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+details+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:grid;grid-template-columns:90px minmax(190px,1fr) minmax(100px,180px) 82px 22px;align-items:center;gap:12px;padding:18px 25px}
+summary::-webkit-details-marker{display:none}
+summary strong{font-size:17px;line-height:1.45}
+summary:after{content:'＋';font-size:20px;text-align:center}
+[open]>summary:after{content:'−'}
+[open]>summary{background:#edf2e9;border-radius:14px}
+.type,.family{color:var(--muted);font-size:14px}
+.level{border-radius:16px;font-size:13px;background:#efeee7;text-align:center;padding:3px 12px;justify-self:start}
+.level.act{color:#0e5d3d;background:#ddeddb}.level.snip{background:#f9e6d9;color:#92442f}
+.info{padding:20px 27px 25px}
+.info small{color:var(--muted)}
+dl{margin:12px 0;display:grid;grid-template-columns:82px 1fr;row-gap:10px;column-gap:18px}
+dt{font-weight:800;color:var(--green)}dd{margin:0;color:var(--text)}
+.info .refer{margin:14px 0 0;font-size:15px}
+#none{padding:35px 22px;text-align:center}
+#lab .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.panel p{color:var(--text);font-size:15px;margin-top:10px}
+.bignum{font-size:36px;line-height:1.4}
+.bignum span{color:var(--green)}
+#lab h3{margin:36px 0 12px}
+#film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);align-items:center;gap:clamp(18px,3vw,46px)}
+#negatives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#negatives img{display:block;width:100%;border-radius:14px;box-shadow:0 3px 10px #06241c1a}
+#negatives a{font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+#negatives figcaption{padding:5px 0;color:var(--muted)}
+#examples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+#examples button{border-radius:14px;background:#f3f2e9;font-size:14px;padding:8px 13px;min-height:44px}
+#examples button[aria-pressed=true]{background:var(--green);color:white}
+#readout small{display:block;margin-top:10px;color:var(--muted)}
+table{border-spacing:0;width:100%;font-size:15px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:12px 8px}
+th{color:var(--muted);font-size:14px}
+.scroll{overflow:auto}
+.bar{background:#edece4;height:11px;overflow:hidden;border-radius:10px;margin:5px 0 12px}
+.bar i{display:block;height:100%;background:#be5f3d}.bar.new i{background:#217961}
+.measure{margin:10px 0 14px}
+.measure div.row{justify-content:space-between;font-size:14px}
+footer{padding-block:30px;justify-content:space-between;font-size:13px;color:var(--muted)}
+@media(max-width:890px){
+#hero{grid-template-columns:1.4fr 1fr;gap:16px}.stats{column-gap:12px;flex-wrap:wrap}.stats strong{font-size:21px}nav small{display:none}
+#patterns,#lab .grid,#film{grid-template-columns:1fr}
+#negatives{width:min(100%,540px);margin-inline:auto}
+summary{grid-template-columns:75px 1fr 110px 75px 20px;gap:7px;padding:16px}
+#fan a{border:4px solid #fffae8}
+}
+@media(max-width:680px){
+header{height:65px;font-size:15px}.logo{gap:7px}.logo svg{width:30px}.entry{font-size:13px;padding:8px 14px}
+#hero{grid-template-columns:1fr;border-radius:21px;padding:22px;gap:5px}
+h1{font-size:clamp(26px,7.8vw,42px);margin:12px 0}#intro{font-size:14px}
+#fan{min-height:152px;margin-top:12px}#fan a{max-width:120px;width:45%}
+#fan:before{width:50%;box-shadow:0 0 0 24px #b3f59308,0 0 0 56px #b3f59307}
+.stats{margin-top:10px;font-size:12px;gap:3px 15px}
+.tabs{gap:20px}.tabs button{font-size:16px;padding:10px 0 12px}
+section{padding:22px 0 0}.sub{font-size:14px;margin-bottom:17px}
+h3{font-size:20px}.num{font-size:24px}
+.filters{grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.filters>*{font-size:14px}#q{grid-column:1/-1;font-size:16px}#reset{grid-column:1/-1;min-height:36px;padding-block:2px}
+summary{grid-template-columns:auto 1fr auto 20px;padding:14px 17px;gap:4px 10px}
+summary strong{grid-row:1;grid-column:1/4;font-size:16px}
+summary:after{grid-row:1/3;grid-column:4}
+.type,.family,.level{font-size:12px}
+.info{padding:18px}
+dl{grid-template-columns:1fr;row-gap:4px;font-size:15px}
+dt:not(:first-child){margin-top:10px}
+.info .refer{font-size:14px}
+table{min-width:510px}
+footer{display:block;line-height:2}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header>
+ <div class="logo"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path fill="#175946" d="M3 7Q3 3 7 3H29Q33 3 33 7V29Q33 33 29 33H7Q3 33 3 29Z"/><path d="M8 24L14 15 20 21 27 11m-6 0h6v6" stroke="#ffe69e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>互动玩法观察手册</div>
+ <a class="entry" id="games" hidden>去玩一局　↗</a>
+</header>
+<main>
+ <div id="hero">
+   <div>
+    <div class="kicker" id="date"></div>
+    <h1>从第一眼，<span>到下一局</span></h1>
+    <p id="intro"></p>
+    <div class="stats" id="stats"></div>
+   </div>
+   <div id="fan"></div>
+ </div>
+ <nav>
+  <div class="tabs">
+   <button data-pane="lessons" aria-pressed="true">设计经验</button>
+   <button data-pane="cases">案例库</button>
+   <button data-pane="lab" hidden>测试实录</button>
+  </div>
+  <small id="sourceNote"></small>
+ </nav>
+ <section id="lessons">
+  <h2>把观察变成可以试玩的问题</h2>
+  <p class="sub">每条经验都配有原始出处、一个具体改法和一个检验办法。能解释结果的设计，才值得带到下一款游戏里。</p>
+  <div id="patterns"></div>
+ </section>
+ <section id="cases" hidden>
+  <h2>亲手玩到哪一步，就写到哪一步</h2>
+  <p class="sub" id="caution"></p>
+  <div class="filters">
+   <input type="search" id="q" aria-label="关键词" placeholder="搜玩法、动作或问题，如「手感」「复玩」「首屏」">
+   <select id="platform" aria-label="来源平台"></select>
+   <select id="level" aria-label="观察层级"></select>
+   <button id="reset">清空筛选</button>
+  </div>
+  <div class="row" id="tally" aria-live="polite"></div>
+  <div id="records"></div>
+ </section>
+ <section id="lab" hidden></section>
+</main>
+<footer><span>本地资料 · 外部链接仅在点击时打开</span><a href="https://creator.douyin.com/doubridge/portal/guide" target="_blank" rel="noopener noreferrer">抖音小站创作指引 ↗</a></footer>
+<script>
+'use strict';
+const data=/*@DATA@*/;
+const $=id=>document.getElementById(id),row=t=>data.rows.find(r=>r.title===t),hot=['实玩','正文','摘要'];
+const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const link=(url,name)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>';
+const tab=document.querySelectorAll('[data-pane]');
+function choose(page,jump=false){
+ for(const b of tab){const on=b.dataset.pane===page;b.setAttribute('aria-pressed',on);$(b.dataset.pane).hidden=!on}
+ if(jump)document.querySelector('nav').scrollIntoView();
+}
+for(const b of tab)b.onclick=()=>choose(b.dataset.pane);
+const findGame=id=>data.games?.find(x=>x.id===id);
+function gameLinks(ids){
+ const games=ids.map(findGame).filter(Boolean);
+ if(!games.length)return '';
+ return '<div class="play"><div class="links">'+games.map(g=>'<a class="game" href="'+esc(data.path+'/'+g.link)+'">'+esc(g.title)+'　↗</a>').join('')+'</div></div>';
+}
+$('date').textContent='样本截至 '+data.asOf.replaceAll('-',' / ');
+$('intro').textContent='从 '+data.rows.length+' 条公开观察出发，追踪玩家第一下会碰什么、怎样看懂后果，以及重来一次能有什么新选择。';
+$('stats').innerHTML=hot.map(v=>'<span><strong>'+data.rows.filter(r=>r.level===v).length+'</strong>'+({实玩:'局部实玩',正文:'正文记录',摘要:'摘要线索'})[v]+'</span>').join('');
+$('sourceNote').textContent=data.urls+' 条不同主链接 · '+data.pages+' 个去掉页内定位后的页面';
+const featured=(data.games||[]).filter(x=>x.cover).slice(0,3);
+$('fan').innerHTML=featured.length===3?featured.map(g=>'<a aria-label="试玩'+esc(g.title)+'" style="background:linear-gradient('+g.bg.join(',')+')" href="'+esc(data.path+'/'+g.link)+'"><img alt="'+esc(g.title)+'开局" src="'+esc(data.path+'/'+g.cover)+'"></a>').join(''):'<b>'+data.rows.length+'</b>';
+if(data.path){$('games').hidden=false;$('games').href=data.path+'/index.html'}
+$('patterns').innerHTML=data.lessons.map((l,i)=>'<article><div class="row"><h3>'+esc(l.title)+'</h3><span class="num">0'+(i+1)+'</span></div><p class="ask">'+esc(l.question)+'</p><p class="find">'+esc(l.findings)+'</p><div class="refer">'+l.sources.map(s=>link(row(s).url,s)).join('')+'</div><p class="rule"><span class="label">怎么改</span>'+esc(l.practice)+'</p><p class="rule"><span class="label">怎么验</span>'+esc(l.check)+'</p>'+gameLinks((data.games||[]).filter(g=>l.sources.includes(g.reference)).map(g=>g.id))+'</article>').join('')+
+ '<article class="next"><h3>想换一个题材试试？</h3><p>先找一条玩家抱怨，再找一个做对了这一步的例子。用同一份操作对照两版。收藏数和作者自述无法替你做这个判断。</p><button class="entry" id="browse">打开全部观察　→</button></article>';
+$('browse').onclick=()=>choose('cases',true);
+$('caution').textContent='抖音包含小站、兴趣卡、互动空间和小游戏。小红书相关材料来自作者、报道和玩家自述，两款独立网页只测了网页版。正文含说明、界面文字和开发日志。摘要供继续查证。共 '+data.urls+' 条不同主链接，去掉页内定位后 '+data.pages+' 个页面，含补充链接共 '+data.links+' 个网址。样本没有按热度随机抽取，不能用数量推断流行程度。';
+function options(field,values,label){
+ $(field).innerHTML='<option value="">'+label+'</option>'+values.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+data.rows.filter(r=>r[field]===k).length+'</option>').join('');
+}
+options('platform',[...new Set(data.rows.map(r=>r.platform))].sort((a,b)=>data.rows.filter(r=>r.platform===b).length-data.rows.filter(r=>r.platform===a).length),'全部平台');
+options('level',hot,'全部证据');
+function renderCases(){
+ const words=$('q').value.trim().toLowerCase().split(/\s+/),platform=$('platform').value,level=$('level').value;
+ const rows=data.rows.filter(r=>(!platform||r.platform===platform)&&(!level||r.level===level)&&words.every(w=>[r.kind,r.title,r.family,r.observed,r.action,r.hook,r.test].join(' ').toLowerCase().includes(w))).sort((a,b)=>hot.indexOf(a.level)-hot.indexOf(b.level));
+ $('tally').innerHTML='<span>找到 <b>'+rows.length+'</b> 条观察</span><span>'+new Set(rows.map(r=>r.url)).size+' 条主链接</span>';
+ $('records').innerHTML=rows.map(r=>'<details><summary><span class="type">'+esc(r.platform)+'</span><strong>'+esc(r.title)+'</strong><span class="family">'+esc(r.family)+'</span><span class="level '+(r.level==='实玩'?'act':r.level==='摘要'?'snip':'')+'">'+r.level+'</span></summary><div class="info"><small>'+esc(r.kind)+'　'+esc(r.date?'原文 '+r.date:'原文时间未确认')+'　采样 '+esc(r.observedOn)+'</small><dl>'+
+ [['看到什么',r.observed],['关键动作',r.action],['吸引力假设',r.hook],['怎么验证',r.test]].map(([key,val])=>'<dt>'+key+'</dt><dd>'+esc(val)+'</dd>').join('')+
+ '</dl><div class="refer">'+link(r.url,'主出处')+(r.moreUrls||[]).map((u,i)=>link(u,'补充 '+(i+1))).join('')+'</div>'+gameLinks((data.games||[]).filter(g=>g.reference===r.title).map(g=>g.id))+'</div></details>').join('')||'<p id="none">没有匹配项，换个关键词或清空筛选。</p>';
+}
+for(const id of ['q','platform','level'])$(id).oninput=renderCases;
+$('reset').onclick=()=>{for(const k of ['q','platform','level'])$(k).value='';renderCases()};
+renderCases();
+if(data.lab){
+ document.querySelector('[data-pane=lab]').hidden=false;
+ const {bench,touch}=data.lab;
+ const rows=bench.browsers.map(r=>
+  '<tr><td>'+esc(r.engine)+' '+esc(r.version)+'</td><td>'+r.passed+' / '+bench.games+'</td><td>'+r.audio+' / '+bench.games+'</td><td>'+r.errors+' / '+r.externalRequests+'</td></tr>').join('');
+ $('lab').innerHTML='<h2>本次项目的回归结果</h2><p>'+bench.games+' 个版本，'+bench.mechanisms+' 种机制。自动检查不能代替真实玩家和设备反馈。</p>'+
+  '<table><thead><tr><th>引擎</th><th>通过</th><th>音效</th><th>错误 / 外部请求</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  (touch||[]).map(x=>'<p>'+esc(x.engine)+' 首触后有变化的画面 '+x.changed+' / '+x.rows+'</p>').join('')+
+  bench.decisions.map(x=>'<div class="panel"><h3>'+esc(x.title)+'</h3><p>'+esc(x.decision)+'</p><p>'+esc(x.retry)+'</p>'+gameLinks([x.id])+'</div>').join('');
+}
+if(location.hash==='#lab'&&data.lab)choose('lab',true);
+if(location.hash==='#cases')choose('cases',true);
+</script>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>小站展示预演 · 本地工具</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#193d36;--muted:#546e67;--line:#d7e3dd;--leaf:#17634f}
+body{margin:0;background:#f3f6f1;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:auto;padding:32px 24px}
+header,.tools,.choices,h2{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.tools{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:1px}h2{font-size:18px;gap:9px}
+h2 span{font-size:12px;letter-spacing:1px;color:var(--leaf);background:#dbf1e6;border-radius:7px;padding:2px 7px}
+p,.help,small{font-size:13px;color:var(--muted)}p{margin:5px 0 14px}
+button,select,input{font:inherit;color:inherit;background:white;border-radius:9px;border:1px solid #bdcdc6;padding:8px 10px;min-width:0}
+button,select,input[type=checkbox],input[type=file]{cursor:pointer}
+input[type=checkbox]{accent-color:var(--leaf);width:17px;height:17px;margin:0;vertical-align:middle}
+button:hover{background:#dbf1e6}
+fieldset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;border:0;padding:0;margin:20px 0 12px}
+fieldset label{display:grid;gap:6px;font-weight:600;min-width:0}
+fieldset input{width:100%;font-size:14px;height:44px;font-weight:400}
+input[type=file]::file-selector-button{border:0;background:var(--leaf);color:white;border-radius:6px;padding:5px 9px;cursor:pointer;margin-right:9px}
+.tools{margin:14px 0;font-size:14px}.choices label{display:flex;align-items:center;gap:6px}
+select{padding:5px 8px}.help{overflow-wrap:anywhere}.warning{color:#944215;font-weight:600}
+.choices label:has(:disabled){color:var(--muted)}
+.board{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+article{background:white;border:1px solid var(--line);padding:18px;border-radius:18px;min-width:0}
+.frame{background:linear-gradient(135deg,#e3ebe4,#f2f3ed);position:relative;overflow:hidden;border-radius:6px;display:grid;place-items:center;min-width:0}
+.frame:after{content:attr(data-empty);font-size:12px;color:#5c756b}
+img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+img:not([src]){display:none}img[src]{z-index:1}.frame:has(img[src]):after{content:none}
+.feed{width:100%;aspect-ratio:9/16;border-radius:12px;background:#20312f;margin:auto}
+.feed:after{color:#dfebe4}.feed img{object-fit:contain}
+.mask{position:absolute;inset:15% 20% 25%;z-index:2;pointer-events:none;display:none;outline:1px dashed #ffd689;box-shadow:0 0 0 500px rgba(34,30,19,.48)}
+.masked .mask{display:block}
+#maskNote{margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.grid .frame,.pair .frame{aspect-ratio:var(--ratio,3/4)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{min-width:0}.line{height:8px;border-radius:8px;margin-top:10px;background:#e3eae4;width:76%}
+.profile{display:flex;align-items:center;gap:9px;margin:15px 0}
+.profile:before{content:"";border-radius:50%;width:30px;height:30px;background:#ecdfca}
+.caption{margin-top:7px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:600}
+.query{border:1px solid var(--line);background:#f5f8f5;padding:6px 10px;border-radius:22px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.hit{display:grid;grid-template-columns:37% minmax(0,1fr);gap:10px;margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:14px}
+.hit .frame{aspect-ratio:var(--ratio,var(--searchRatio,3/4))}
+.carousel .hits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;--searchRatio:9/16}
+.carousel .hit{display:block}
+footer{padding:14px 2px}
+@media(max-width:970px){.board,fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.feed{max-width:255px;margin:auto}}
+@media(max-width:560px){main{padding:18px 14px}h1{font-size:23px}.board,fieldset{grid-template-columns:1fr}article{padding:16px}.choices{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<form id="controls">
+<header><div><h1>小站展示预演</h1><small>仅在本机读取图片。请准备 9∶16 的 PNG 或 JPG 封面。居中裁切只用于模拟，实际偏移以抖音展示为准。</small></div><button type="reset">清空预演</button></header>
+<fieldset>
+<label>推荐首帧<input id="first" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>候选封面<input id="cover" type="file" accept="image/png,image/jpeg"></label>
+<label>作品标题<input id="title" placeholder="填写作品标题" autocomplete="off"></label>
+<label>搜索词<input id="keyword" placeholder="填写目标搜索词" autocomplete="off"></label>
+</fieldset>
+<div class="tools">
+<div class="choices">
+<label><input id="mask" type="checkbox" disabled>模拟竖屏推荐页留边</label>
+<label>封面裁切<select id="ratio"><option value="">按入口展示</option><option value="3/4">统一模拟 3∶4</option><option value="1/1">统一模拟 1∶1</option><option value="9/16">统一模拟 9∶16</option></select></label>
+<label>搜索展示<select id="searchMode"><option value="single">单卡 3∶4</option><option value="carousel">横滑卡 9∶16</option></select></label>
+</div>
+<div class="help" role="status"><span id="firstStatus">待选首帧</span> · <span id="coverStatus">待选封面</span></div>
+</div>
+</form>
+<section class="board">
+<article><h2><span>01</span>推荐页</h2><p>不看说明，第一下会点哪里？</p>
+<div class="frame feed" data-empty="选取触摸前的画面"><img alt="推荐首帧" class="first"><div class="mask"></div></div>
+<p id="maskNote">选择竖屏首帧后可模拟保守留边。</p></article>
+<article><h2><span>02</span>个人主页</h2><p><b class="crop"></b> · 小格里还认得出主体吗？</p>
+<div class="profile">作品</div>
+<div class="grid"><div class="frame"></div><div class="frame" data-empty="封面"><img alt="主页封面" class="cover"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div><div class="frame"></div></div>
+</article>
+<article><h2><span>03</span>搜索</h2><p><b class="crop" id="searchCrop"></b> · 能回应搜索词吗？</p>
+<div class="query"></div>
+<div class="hits">
+<div class="hit"><div class="frame" data-empty="封面"><img alt="搜索封面" class="cover"></div><div><div class="caption"></div></div></div>
+<div class="hit" aria-hidden="true"><div class="frame"></div><div><div class="line"></div><div class="line" style="width:45%"></div></div></div>
+</div>
+</article>
+<article><h2><span>04</span>推荐与搜索双列</h2><p><b class="crop"></b> · 关键动作还在吗？</p>
+<div class="pair"><div class="tile"><div class="frame" data-empty="封面"><img alt="双列封面" class="cover"></div><div class="caption"></div></div><div class="tile"><div class="frame"></div><div class="line"></div></div><div class="frame"></div><div class="frame"></div></div>
+</article>
+</section>
+<footer><small>灰色格为占位。这里仅检查静态构图和标题截断。首触、跳转与得分要回到游戏中实测。</small></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const controls=byId('controls');
+const pictures={first:'首帧',cover:'封面'};
+const urls=new Map();
+function update(){
+  document.querySelectorAll('.caption').forEach(el=>el.textContent=byId('title').value.trim()||'作品标题');
+  document.querySelector('.query').textContent=byId('keyword').value.trim()||'搜索词';
+  document.body.classList.toggle('masked',byId('mask').checked&&!byId('mask').disabled);
+  const ratio=byId('ratio').value,carousel=byId('searchMode').value==='carousel';
+  document.body.classList.toggle('carousel',carousel);
+  document.body.style.setProperty('--ratio',ratio);
+  document.querySelectorAll('.crop').forEach(el=>{
+    const natural=el.id==='searchCrop'&&carousel?'9/16':'3/4';
+    el.textContent=(ratio?'模拟 ':'')+(ratio||natural).replace('/','∶');
+  });
+}
+// 换图或清空时同步移除所有旧预览，慢解码的旧图不得覆盖新选择。
+async function show(key,file){
+  const label=pictures[key],status=byId(key+'Status'),targets=document.querySelectorAll('img.'+key);
+  if(urls.has(key)) URL.revokeObjectURL(urls.get(key));
+  urls.delete(key);
+  targets.forEach(img=>img.removeAttribute('src'));
+  const surface=key==='first'?document.querySelector('.feed'):null;
+  if(surface){
+    surface.style.aspectRatio='';surface.style.maxWidth='';
+    byId('mask').disabled=true;
+    byId('maskNote').textContent='选择竖屏首帧后可模拟保守留边。';
+    update();
+  }
+  status.classList.remove('warning');
+  status.textContent='待选'+label;
+  if(!file)return;
+  if(!['image/png','image/jpeg'].includes(file.type)&&!(surface&&file.type==='image/webp')){
+    status.textContent=surface?'首帧请用 PNG、JPG 或 WebP':'封面请用 PNG 或 JPG';
+    status.classList.add('warning');return;
+  }
+  const url=URL.createObjectURL(file),test=new Image();
+  urls.set(key,url);test.src=url;status.textContent=label+'读取中';
+  try{
+    await test.decode();
+    if(urls.get(key)!==url)return;
+    // 遮挡层以原始视口为参照，不能把宽高比不同产生的留白也算到画面里。
+    if(surface){
+      const aspect=test.naturalWidth/test.naturalHeight;
+      surface.style.aspectRatio=String(aspect);
+      surface.style.maxWidth=Math.min(280,460*aspect)+'px';
+      byId('mask').disabled=aspect>=1;
+      if(aspect>=1)byId('mask').checked=false;
+      byId('maskNote').textContent=aspect<1
+        ?'模拟留边为上 15%、左右各 20%、下 25%。实际安全区和避让区域以 SDK 快照为准。'
+        :'非竖屏不套用该留边，请按当前视口的 SDK 快照核对。';
+      update();
+    }
+    targets.forEach(img=>img.src=url);
+    status.textContent=label+' '+test.naturalWidth+' × '+test.naturalHeight;
+    if(!surface&&test.naturalWidth*16!==test.naturalHeight*9){
+      status.textContent+='，投稿前需改为 9∶16';
+      status.classList.add('warning');
+    }
+  }catch{
+    if(urls.get(key)!==url)return;
+    URL.revokeObjectURL(url);urls.delete(key);status.textContent=label+'无法读取，请换图';
+    status.classList.add('warning');
+  }
+}
+for(const key of Object.keys(pictures))byId(key).onchange=e=>show(key,e.target.files[0]);
+controls.oninput=update;
+controls.onsubmit=e=>e.preventDefault();
+controls.onreset=()=>{for(const key of Object.keys(pictures))show(key);setTimeout(update,0)};
+update();
+</script>
+</body>
+</html>

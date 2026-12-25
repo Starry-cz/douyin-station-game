@@ -1,0 +1,5 @@
+# Preserve the bytes of the installable skill on every platform.
+skills/douyin-station-game/** -text
+*.png binary
+*.webp binary
+*.wav binary

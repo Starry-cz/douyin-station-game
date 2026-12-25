@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f6ef">
+<title>本地作品</title>
+<style>
+:root{--paper:#f9f6ef;--blue:#1c3143;--red:#e65232;--line:#1c314320}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--blue);font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif;font-weight:550}
+main{max-width:1460px;margin:0 auto;padding:0 clamp(18px,4.1vw,80px) 45px}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,input{border:0;font:inherit;background:none;color:inherit;outline-offset:4px}
+[hidden]{display:none!important}
+header,.heading,nav,.tabs,.actions,footer,aside{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--line);height:74px;gap:14px;font-size:14px}
+.logo,.actions,header span{display:flex;align-items:center;gap:10px}
+.logo{font-weight:900;letter-spacing:.075em;font-size:18px}
+.logo svg{width:34px}
+button{min-height:44px}
+#shuffle{background:var(--blue);border-radius:50px;color:white;display:flex;align-items:center;gap:8px;padding:0 18px;font-weight:700}
+#shuffle:hover,#shuffle:focus-visible{background:var(--red)}
+svg{width:21px;display:block}
+.heading{justify-content:space-between;gap:2em;padding:clamp(32px,4vw,65px) 0 clamp(22px,2.9vw,44px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(38px,5vw,76px);font-weight:900;line-height:1.2;letter-spacing:-.05em}
+h1 em{color:var(--red);position:relative;font-style:normal}
+h1 svg{position:absolute;bottom:-18%;left:-3%;width:110%;overflow:visible}
+.lead{font-size:clamp(13px,1.1vw,17px);line-height:1.5;opacity:.78;letter-spacing:.02em;margin-top:24px}
+label{background:#fffdf8;display:flex;gap:8px;align-items:center;min-height:48px;border-radius:30px;border:1px solid var(--line);padding:0 16px;flex:none}
+input{min-width:0;width:172px}
+nav{justify-content:space-between;gap:8px;margin:0 0 22px}
+.tabs{gap:6px;flex-wrap:wrap;margin-left:-4px}
+.tabs .brief{display:none}
+.tabs button{flex:none;border-radius:40px;line-height:1.4;font-size:15px;font-weight:750;padding:0 17px}
+.tabs button[aria-pressed=true]{background:#f9dfd2;color:#a02e19}
+#number{opacity:.74;white-space:nowrap;font-size:14px}
+section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(235px,100%),1fr));gap:26px 22px}
+article{display:flex;flex-direction:column;border:1px solid #1c314316;border-radius:22px;overflow:hidden;background:#fffefa;box-shadow:0 3px 1px #27314608;transition:transform .2s,box-shadow .2s}
+article:focus-within{outline:2px solid var(--blue)}
+.tile{flex:1;display:block}
+.shot{aspect-ratio:1.24/1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:contain;display:block}
+.shot strong{font-size:100px;font-family:"Songti SC",serif;opacity:.6}
+.no{position:absolute;left:11px;top:12px;border-radius:40px;padding:4px 8px;font-weight:800;font-size:12px;line-height:1;background:#fffdfa;color:var(--blue);opacity:.93}
+.copy{padding:18px 18px 14px}
+h2{font-size:21px;letter-spacing:.005em;display:flex;align-items:center;justify-content:space-between}
+h2:after{content:"▶";font-size:11px;display:grid;place-items:center;width:29px;height:29px;background:#f5efe8;border-radius:50%;padding-left:2px}
+.copy p{margin-top:8px;color:#566473;font-size:14px;line-height:1.55}
+footer{border-top:1px dashed var(--line);margin:0 18px;justify-content:space-between;font-size:13px;font-weight:700;color:#536478}
+footer a{padding:14px 0;min-height:44px}
+footer a:hover{text-decoration:underline;color:#a02e19}
+@media (hover:hover){article:hover{transform:translateY(-4px);box-shadow:0 10px 26px #16242c11}article:hover h2:after{background:var(--red);color:white}}
+aside{border-top:1px solid var(--line);margin-top:36px;gap:14px;color:#606970;justify-content:space-between;font-size:13px;line-height:1.8;padding-top:18px}
+#empty{padding:60px 0;text-align:center}
+@media(max-width:870px){
+ .heading{flex-wrap:wrap;gap:18px}
+ label{width:100%}input{width:100%}
+ section{grid-template-columns:repeat(3,1fr);gap:16px}
+ #number,header span{display:none}
+ h2{font-size:19px}
+}
+@media(max-width:660px){
+ main{padding:0 14px 30px}
+ header{height:64px}.logo{font-size:16px}.logo svg{width:28px}
+ #shuffle{padding:0 12px;font-size:13px}
+ .heading{padding:26px 0 14px;gap:15px}.lead{margin-top:16px}
+ nav{margin-bottom:12px}.tabs{gap:2px}.tabs button{font-size:13px;padding:0 10px}
+ section{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 10px}
+ article{border-radius:16px}
+ .shot{aspect-ratio:1/1.04}
+ .no{font-size:10px;padding:3px 6px;left:7px;top:6px}
+ h2{font-size:clamp(15px,4vw,20px)}h2:after{display:none}
+ .copy{padding:12px 11px}.copy p{font-size:12.5px;line-height:1.45;margin-top:6px}
+ footer{font-size:11.5px;margin:0 10px;gap:3px}footer a{white-space:nowrap}
+ aside{font-size:12px;display:block}
+}
+@media(max-width:470px){
+ .tabs{gap:3px;margin-left:0;width:100%}
+ .tabs button{padding:0 clamp(8px,3vw,15px);font-size:14px;min-width:44px}
+ .tabs .brief{display:inline}.tabs .full{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header>
+ <div class="logo"><svg viewBox="0 0 36 36" fill="none"><rect x="1" y="1" width="34" height="34" rx="11" fill="#e65232" transform="rotate(-6 18 18)"/><path d="M18 8v10l8 4" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="18" r="4" fill="white"/><path d="M10 11q-6 9 3 15" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>本地作品</div>
+ <div class="actions"><span>离线可玩　·　@count@</span><button id="shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3m4-6c1.5-2 3-3 5-3h2m-3-3 3 3-3 3"/></svg>随机玩一个</button></div>
+</header>
+<div class="heading"><div>
+ <h1>今天，玩点<em>什么<svg viewBox="0 0 170 20"><path d="M2 15 Q94 -4 167 9 M25 18 Q101 5 140 12" stroke="#e65232" stroke-width="4" fill="none" stroke-linecap="round"/></svg></em>？</h1>
+ <p class="lead">@groups@ 个分区，@count@。点封面直接开玩，也可以先试一次单击。</p>
+</div>
+<label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input id="find" type="search" aria-label="搜索游戏" placeholder="搜游戏名或玩法"></label>
+</div>
+<nav aria-label="按分区筛选"><div class="tabs">@tabs@</div><span id="number" aria-live="polite"></span></nav>
+<section>@cards@</section>
+<p id="empty" hidden>这里没找到合适的游戏。换个分区或关键词试试。</p>
+<aside><p>本地 H5 试玩版　·　竖屏体验更好</p><p>音效默认关闭，最佳成绩只保存在当前浏览器。</p></aside>
+</main>
+<script>
+const cards=Array.from(document.querySelectorAll('article')),tabs=Array.from(document.querySelectorAll('[data-tab]:is(button)'));
+const search=document.querySelector('#find');
+let active='0';
+function filter(){
+ const s=search.value.trim().toLowerCase();
+ const list=cards.filter(c=>{
+   c.hidden=!((active==='0'||active===c.dataset.tab)&&c.dataset.tags.toLowerCase().includes(s));
+   return !c.hidden;
+ });
+ document.querySelector('#number').textContent=list.length+' 项可玩';
+ document.querySelector('#shuffle').disabled=!list.length;
+ document.querySelector('#empty').hidden=!!list.length;
+ for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.tab===active));
+ return list;
+}
+for(const t of tabs)t.onclick=()=>{active=t.dataset.tab;filter()};
+search.addEventListener('input',filter);
+document.querySelector('#shuffle').onclick=()=>{
+ const rows=filter();if(rows.length)rows[Math.floor(Math.random()*rows.length)].querySelector('.tile').click();
+};
+filter();
+</script>
+</html>

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>冬日小游</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#fff;--soft:#dcf5ff;--glass:#102d536e;--line:#d5f3ff55;--hi:#ffe190;--main:#203c58;--bg:#152746;--shine:#ffd88142;--bottom:#0e2b50bf}
+:root[data-tone="warm"]{--ink:#64331c;--soft:#884421;--glass:#fffbef96;--line:#fffdf1bb;--hi:#cb430d;--main:#fff7e4;--bg:#efc196;--shine:#fff1bc99;--bottom:#fff9ecbc}
+body{margin:0;background:radial-gradient(ellipse at 50% 12%,var(--shine),transparent 65%),var(--bg);display:grid;place-items:center;min-height:100vh;min-height:100dvh;color:var(--ink);font:500 16px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{width:min(100vw,72vh,520px);height:100vh;width:min(100vw,72dvh,520px);height:100dvh;position:relative;overflow:hidden;isolation:isolate;box-shadow:0 0 80px #17223929;container-type:size}
+/* 仅为无宿主的竖屏预演。边缘由普通页面接收，不在这里启动拖动或捕获指针。
+   正式工程按 SDK 快照及手势区重算，12% 不能作为 44pt 的换算比例。 */
+@media(orientation:portrait){
+ main:not(.feed):not(.done)::before,main:not(.feed):not(.done)::after{content:"";position:absolute;inset:0 auto 0 0;width:12%;z-index:2;touch-action:auto}
+ main:not(.feed):not(.done)::after{left:auto;right:0}
+ main:not(.feed) header{left:12%;right:12%}
+}
+#field{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#field:active{cursor:grabbing}
+.feed #field{touch-action:auto;cursor:pointer}
+[hidden]{display:none!important}
+header,.title,footer,#flash,#cover{position:absolute;pointer-events:none}
+header{top:calc(max(env(safe-area-inset-top),11px) + 1.1cqh);left:5%;right:5%;display:flex;align-items:center;gap:2.6cqw}
+.glass,button{border:1px solid var(--line);background:var(--glass);box-shadow:inset 0 1px #ffffff2b,0 6px 19px #0a263109;backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px)}
+#stats{display:flex;align-items:center;justify-content:space-evenly;flex:1;border-radius:21px;height:clamp(52px,7.7cqh,68px);text-align:center;gap:2px}
+#stats div{flex:1}
+#stats div+div{border-left:1px solid var(--line)}
+small{font-weight:600;color:var(--soft);font-size:clamp(11px,3cqw,14px);display:block;letter-spacing:.06em}
+b,strong{font-family:"Arial Rounded MT Bold",Arial,"Microsoft Yahei",sans-serif;font-weight:800}
+#stats b{display:inline-block;font-size:clamp(20px,5.7cqw,30px);line-height:1.1}
+#stats #time{color:var(--hi)}
+#time.rush{animation:beat .5s ease-in-out infinite alternate}
+.fever #combo,.fever #chain{color:var(--hi)}
+@keyframes beat{to{transform:scale(1.17)}}
+button{border-radius:18px;color:inherit;font:inherit;font-weight:700;cursor:pointer;min-height:46px;pointer-events:auto;touch-action:manipulation;transition:transform .25s cubic-bezier(.18,1.8,.55,1)}
+button:active{transform:scale(.95)}
+#sound{display:grid;place-items:center;border-radius:50%;min-width:46px;width:12cqw;height:12cqw}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+#sound[aria-pressed="false"] .wave,#sound[aria-pressed="true"] .silent{display:none}
+.title{top:calc(max(env(safe-area-inset-top),10px) + clamp(74px,12.2cqh,144px));width:100%;text-align:center}
+h1{margin:0;font-weight:900;letter-spacing:.08em;text-indent:.08em;font-size:min(10cqw,5.3cqh);text-shadow:0 2px 11px #21406822}
+.title small{margin-top:.6cqh;font-size:clamp(12px,3.35cqw,17px)}
+footer{bottom:calc(max(env(safe-area-inset-bottom),10px) + 2.4cqh);width:86%;left:7%;text-align:center;border-radius:26px;padding:clamp(10px,1.9cqh,22px) 5%;background:var(--bottom)!important}
+#hint{font-size:clamp(15px,4.6cqw,23px);font-weight:800;letter-spacing:.035em}
+.track{position:relative;margin:1.55cqh 0 1.15cqh;height:10px;background:#7295ac40;border-radius:9px}
+#bar,#zone{position:absolute;inset:0;border-radius:inherit}
+#bar{background:linear-gradient(90deg,#8de7f2,#fff6cc);transform-origin:left;transform:scaleX(0)}
+[data-tone="warm"] #bar{background:linear-gradient(90deg,#ffd364,#ff7029,#f05323)}
+#zone{top:-3px;height:16px;box-shadow:0 0 10px #ffc83984,inset 0 1px 2px #fffa;background:#ffda38a6;border:2px solid #f29419}
+#pin{position:absolute;top:-4px;height:18px;width:5px;border-radius:5px;background:white;box-shadow:0 1px 5px #71300199;transform:translateX(-50%)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+footer .row{font-size:clamp(12px,3.45cqw,16px);font-weight:700}
+#count{color:var(--hi)}
+/* 本地竖屏按官方 1.3.0 的无快照预演范围布置。正式工程根据 SDK 回调重排。 */
+.feed .title{top:15.2%;left:20%;width:60%}
+.feed h1{font-size:min(9cqw,4.5cqh)}
+main.feed footer.glass{top:21.5%;bottom:auto;left:20%;width:60%;padding:0;background:none!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.feed #hint{font-size:clamp(14px,4cqw,20px);line-height:1.5}
+#enter{width:100%;background:var(--hi);color:var(--main);font-size:clamp(15px,4.2cqw,20px)}
+#enter:not([hidden])+#hint{display:none}
+.feed #stats,.feed #sound,.feed .track,.feed footer .row,.feed #record{display:none}
+#flash{inset:0;box-shadow:inset 0 0 65px var(--shine);opacity:0}
+#cover{inset:0;background:#081a353d;display:grid;place-items:center;pointer-events:auto;overflow:auto;padding:max(env(safe-area-inset-top),12px) 0 max(env(safe-area-inset-bottom),12px)}
+#card{width:88%;padding:clamp(15px,3cqh,36px) 6%;text-align:center;border-radius:32px;background:var(--bottom);animation:appear .5s cubic-bezier(.19,1.41,.33,1)}
+#card{background:#122e50e8}
+[data-tone="warm"] #card{background:#fff5dff2}
+.done header,.done footer,.done .title{visibility:hidden}
+#cover{overscroll-behavior:contain}
+#again{touch-action:none}
+@keyframes appear{from{transform:translateY(15%) scale(.83);opacity:0}}
+#card h2{font-size:min(6.6cqw,4.7cqh);margin:1cqh auto 0}
+#total{display:block;font-size:min(16cqw,10cqh);letter-spacing:-.045em;color:var(--hi);line-height:1.12;margin:.7cqh 0}
+#detail,#caption{font-size:clamp(13px,3.7cqw,18px);font-weight:600;margin:1.5cqh 0}
+#caption{padding:1.6cqh 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);line-height:1.55}
+#card button{font-size:clamp(14px,3.8cqw,18px);flex:1}
+#card #again{width:100%;font-size:clamp(17px,5cqw,24px);min-height:54px;background:var(--hi);color:var(--main);margin:0 0 1.35cqh;border-radius:18px}
+#notice{min-height:18px;margin-top:1.3cqh}
+#manual{width:100%;padding:8px;border-radius:10px;font:inherit;font-size:14px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+@media(max-height:550px){.title{top:15%}.title small{display:none}header{top:5px}#stats{height:45px}footer{bottom:1.5%;padding:7px}#card{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="field"></canvas><div id="flash"></div>
+<header>
+<div class="glass" id="stats">
+<div><small>得分</small><b id="score">0</b></div>
+<div><small>剩余时间</small><b id="time">30s</b></div>
+<div><small id="chain">连击</small><b id="combo">0</b></div>
+</div>
+<button id="sound" aria-label="音效" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/><path class="silent" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+</header>
+<div class="title"><h1></h1><small id="record"></small></div>
+<footer class="glass">
+<button id="enter" hidden>开始挑战</button>
+<div id="hint"></div><div class="track"><div id="bar"></div><div id="zone" hidden></div><div id="pin" hidden></div></div>
+<div class="row"><span id="goal"></span><span id="count"></span></div>
+</footer>
+<div id="cover" hidden>
+<section id="card" class="glass" role="dialog" aria-modal="true" aria-labelledby="rank">
+<small id="label"></small><h2 id="rank"></h2><strong id="total"></strong>
+<small id="compare"></small><p id="detail"></p><p id="caption"></p>
+<button id="again">再来一局</button>
+<div class="row"><button id="copy">复制战绩</button><button id="shot">截图提示</button></div>
+<small id="notice" aria-live="polite"></small><textarea readonly id="manual" aria-label="长按复制战绩" hidden></textarea>
+</section></div>
+</main>
+<script>
+window.gameAssetsReady=(async()=>{
+'use strict';
+const $=id=>document.getElementById(id), field=$('field'), main=document.querySelector('main');
+const ctx=field.getContext('2d',{alpha:false}), W=390, clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x));
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=motion.matches;
+let H=800, dpr=1, frame=0, running=false, over=false, paused=document.hidden, time=0, last=performance.now();
+let feed=new URLSearchParams(location.search).has('feed'), demo=false, pointer=null;
+let detailFrame=0, previewAt=null;
+let score=0,combo=0,peak=0,lastHit=-2,fx=[],words=[],flash=0,seconds=30,sharedText='';
+const api={ W, ctx, clamp, gain, miss, burst, pop, meter,
+ get reduced(){return reduced},get ambient(){return reduced?0:frame},
+ get H(){return H},get dpr(){return dpr},get now(){return frame},get elapsed(){return time},
+ get combo(){return combo},get demo(){return demo},get feed(){return feed},get running(){return running&&!feed} };
+// 只有显式传入构建器的素材才进入页面。首个可交互帧必须等全部图片解码。
+api.sprites=Object.create(null);
+const embedded=Object.entries(/* SPRITE_MAP */);
+if(embedded.length){
+ main.style.visibility='hidden';
+ await Promise.all(embedded.map(async ([id,url])=>{
+  const image=new Image();image.src=url;
+  try{await image.decode()}catch{throw Error('素材解码失败 '+id)}
+  api.sprites[id]=image;
+ }));
+ main.style.visibility='';last=performance.now();paused=document.hidden;
+}
+/* INSERT_GAME */
+const game=makeGame(api), key='winter.'+game.id+'.v1.';
+document.documentElement.dataset.tone=game.tone;
+document.title=document.querySelector('h1').textContent=game.name;
+function sceneUI(){
+ main.classList.toggle('feed',feed);
+ field.setAttribute('aria-label',game.name+'，'+(feed?'轻触画面试一试':game.action));
+ $('enter').hidden=!feed||(!running&&!demo);
+ $('enter').textContent=running?'继续挑战 · '+score+' 分':'开始挑战';
+}
+sceneUI();
+
+// 本地浏览器适配。真正的小站容器接入时，按当期官方能力替换这些边界。
+const memory=new Map();
+const Platform={
+ read(k,initial){try{return localStorage.getItem(key+k)??memory.get(k)??initial}catch{return memory.get(k)??initial}},
+ write(k,v){memory.set(k,String(v));try{localStorage.setItem(key+k,String(v))}catch{}},
+ vibrate(ms){try{navigator.vibrate?.(ms)}catch{}},
+ async copy(text){try{await navigator.clipboard.writeText(text);return true}catch{return false}},
+ lifecycle(fn){
+  document.addEventListener('visibilitychange',()=>fn(document.hidden));
+  window.addEventListener('pagehide',()=>fn(true));
+  window.addEventListener('pageshow',()=>fn(document.hidden));
+ }
+};
+const samples=Object.entries(/* SFX_MAP */), AudioEngine=window.AudioContext||window.webkitAudioContext;
+const clips=new Map(),voices=new Map();
+$('sound').hidden=!samples.length||!AudioEngine;
+let best=Number(Platform.read('score',0))||0, enabled=!$('sound').hidden&&Platform.read('fx','1')==='1';
+let ac,master,audioEpoch=0;
+function enableAudio(){
+ if(!enabled||paused)return;
+ try{
+  if(!ac){
+   ac=new AudioEngine();
+   master=ac.createGain();master.gain.value=.35;master.connect(ac.destination);
+   for(const [kind,encoded] of samples){
+    const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+    clips.set(kind,ac.decodeAudioData(bytes.buffer).catch(()=>{console.error('音效解码失败 '+kind);return null}));
+   }
+  }
+  if(ac.state==='suspended')ac.resume().catch(()=>{});
+ }catch{enabled=false;$('sound').hidden=true}
+}
+// 每类音效至多播放一份。切后台、静音或重开时，尚未解码的旧触摸也一起作废。
+function stopAudio(){
+ audioEpoch++;
+ for(const src of voices.values())src.stop();
+ voices.clear();
+}
+async function sfx(kind){
+ if(!enabled||paused||feed||!clips.has(kind)||voices.has(kind))return;
+ const epoch=audioEpoch,then=performance.now(),buffer=await clips.get(kind);
+ if(!buffer||epoch!==audioEpoch||performance.now()-then>250||voices.has(kind))return;
+ const src=ac.createBufferSource();
+ src.buffer=buffer;src.connect(master);voices.set(kind,src);
+ src.onended=()=>{src.disconnect();if(voices.get(kind)===src)voices.delete(kind)};
+ src.start();
+}
+function showSound(){$('sound').setAttribute('aria-pressed',String(enabled))}
+$('sound').onclick=()=>{
+ enabled=!enabled;Platform.write('fx',+enabled);showSound();
+ if(enabled){enableAudio();sfx('start')}else stopAudio();
+};
+showSound();
+function setText(id,s){if($(id).textContent!==String(s))$(id).textContent=s}
+function meter(hint,goal,count,p,zone){
+ setText('hint',feed?'轻触画面试一试':hint);
+ setText('goal',goal);setText('count',count);
+ $('bar').style.transform='scaleX('+clamp(p)+')';
+ $('pin').hidden=$('zone').hidden=!zone;
+ if(zone){
+  $('zone').style.left=zone[0]*100+'%';$('zone').style.width=(zone[1]-zone[0])*100+'%';
+  $('pin').style.left=clamp(p)*100+'%';
+ }
+}
+function hud(){
+ setText('score',score);setText('combo',combo);
+ setText('chain',combo>=5?'双倍连击':'连击');
+ main.classList.toggle('fever',combo>=5);
+ setText('time',seconds+'s');$('time').classList.toggle('rush',seconds<=5&&!over);
+ setText('record',best?(score>best?'已超越纪录  +'+(score-best):'最佳 '+best+'  ·  还差 '+(best-score+1)+' 分破纪录'):game.sub);
+}
+function pop(x,y,text,amount=0,tag=''){
+ // 短屏给标题和上浮留空间。相邻的同帧奖励合并，避免星星和面积数字重叠。
+ const px=clamp(x,76,W-76),py=clamp(y,H*.26+66,H*.77);
+ words=words.filter(w=>{
+  const dy=py-w.y+(reduced?0:53*(1-Math.exp(-(frame-w.t)*4)));
+  if(Math.abs(w.x-px)>116||Math.abs(dy)>37)return true;
+  if(amount&&w.amount&&frame-w.t<.26){
+   amount+=w.amount;tag=tag||w.tag;
+  }
+  return false;
+ });
+ if(words.length>=5)words.shift();
+ if(amount)text=(tag?tag+' ':'')+'+'+amount;
+ words.push({x:px,y:py,text,t:frame,amount,tag});
+}
+function burst(x,y,colors,n=10,force=1){
+ if(reduced)return;
+ for(let i=0;i<Math.min(n,88);i++){
+  const a=Math.random()*6.28,s=(28+Math.random()*146)*force;
+  if(fx.length>=88)fx.shift();
+  fx.push({x,y,vx:s*Math.cos(a),vy:s*Math.sin(a)-60*force,col:colors[i%colors.length],
+   r:1.2+Math.random()*3.5*force,life:.38+Math.random()*.46,t:frame,shard:i%3===0});
+ }
+}
+function gain(points,x,y,tag='',big=false,chain=true,units=1){
+ if(!running||over||feed)return;
+ // 一次长划可跨多级阈值，逐级算倍率，反馈只合成一次。额外奖励独立于连击。
+ const singles=chain?Math.min(units,Math.max(0,4-combo)):units;
+ if(chain){lastHit=time;combo+=units;peak=Math.max(peak,combo)}
+ else if(chain===false)miss();
+ const amount=points*(2*units-singles);score+=amount;
+ // 同一笔划可能同时摘星和得面积分。普通得分别覆盖更重要的提示。
+ pop(x,y,'',amount,tag);if(!reduced)flash=Math.max(flash,big?1:.26);
+ if(big||(chain&&combo>=5&&combo-units<5))Platform.vibrate(big?25:10);
+ sfx(big?'burst':'scrub');hud();
+}
+function miss(){combo=0;lastHit=-2;hud()}
+function effects(dt){
+ ctx.save();
+ fx=fx.filter(p=>frame-p.t<p.life);
+ for(const p of fx){
+  const a=frame-p.t;
+  ctx.save();ctx.translate(p.x+p.vx*a,p.y+p.vy*a+245*a*a);ctx.rotate(a*8);
+  ctx.fillStyle=p.col;ctx.globalAlpha=clamp((p.life-a)*3);
+  ctx.beginPath();
+  if(p.shard){ctx.moveTo(-p.r,-p.r);ctx.lineTo(p.r*1.5,-p.r*.55);ctx.lineTo(0,p.r*1.25)}
+  else ctx.arc(0,0,p.r,0,Math.PI*2);
+  ctx.fill();ctx.restore();
+ }
+ ctx.font='900 23px "Microsoft YaHei", sans-serif';ctx.textAlign='center';
+ ctx.shadowColor='#50271a55';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+ ctx.fillStyle=game.tone==='warm'?'#682200':'#fff9c9';ctx.strokeStyle=game.tone==='warm'?'#fff1c6':'#234477';ctx.lineWidth=3.5;ctx.lineJoin='round';
+ words=words.filter(p=>frame-p.t<.78);
+ for(const p of words){
+  const a=frame-p.t,y=p.y-(reduced?0:53*(1-Math.exp(-a*4)));
+  ctx.globalAlpha=clamp((.78-a)*3);ctx.strokeText(p.text,p.x,y);ctx.fillText(p.text,p.x,y);
+ }
+ ctx.restore();flash=Math.max(0,flash-dt*2.7);$('flash').style.opacity=reduced?0:flash;
+}
+function finish(){
+ if(over)return;
+ cancel();over=true;running=false;
+ const prev=best;best=Math.max(prev,score);Platform.write('score',best);
+ const {rank,detail,challenge}=game.result(score);
+ setText('label',game.name+'  ·  30 秒挑战');setText('total',score+' 分');
+ setText('rank',rank);setText('detail',detail+'  ·  最高连击 '+peak);
+ setText('compare',(score>prev?'刷新纪录！':'差 '+(best-score+1)+' 分破纪录')+'  ·  最佳 '+best);
+ sharedText='《'+game.name+'》30 秒拿了 '+score+' 分，'+challenge;
+ setText('caption',sharedText);setText('notice','');$('manual').hidden=true;
+ main.classList.add('done');$('cover').hidden=false;$('sound').disabled=true;hud();
+}
+$('copy').onclick=async()=>{
+ const text=sharedText, ok=await Platform.copy(text);
+ if(!over||text!==sharedText)return;
+ setText('notice',ok?'战绩已复制':'请长按下方文字复制');$('manual').hidden=ok;
+ if(!ok){$('manual').value=text;$('manual').select()}
+};
+$('shot').onclick=()=>{setText('notice','用手机截屏键，留住这张成绩卡');$('manual').hidden=true};
+function reset(){
+ stopAudio();cancel();score=combo=peak=time=0;lastHit=-2;seconds=30;running=over=demo=false;previewAt=null;
+ fx=[];words=[];flash=0;last=performance.now();$('sound').disabled=false;
+ main.classList.remove('done');$('cover').hidden=$('enter').hidden=true;game.reset();hud();draw(0);
+}
+// 一局结束时仍在滑动，部分 WebView 会吞掉下一次合成 click。
+let retryTouch=null;
+$('again').onpointerdown=e=>{
+ if(over&&e.isPrimary&&e.pointerType==='touch')retryTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+$('again').onpointercancel=()=>{retryTouch=null};
+$('again').onpointerup=e=>{
+ const p=retryTouch;retryTouch=null;
+ if(over&&p&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12){
+  e.preventDefault();reset();
+ }
+};
+$('again').onclick=()=>{if(over)reset()};
+// 仅模拟本地浏览器的场景往返。正式工程用宿主生命周期确认切页，不把按钮请求当成切页成功。
+function changeScene(nextFeed){
+ if(feed===nextFeed||over||paused)return;
+ stopAudio();pointer=null;game.cancel();
+ // 预演动画可以继续，挑战的倒计时、判分相位和游戏进度保持不变。
+ if(nextFeed)detailFrame=frame;else frame=detailFrame;
+ feed=nextFeed;demo=false;previewAt=null;last=performance.now();
+ fx=[];words=[];flash=0;sceneUI();hud();draw(0);
+}
+// 指针进入按钮与画布共用下方的单击判定，仅保留键盘 / 辅助技术触发的 click。
+$('enter').onclick=e=>{if(!e.detail)changeScene(false)};
+window.addEventListener('local-feed-return',()=>changeScene(true));
+function point(e){
+ const r=field.getBoundingClientRect();
+ return {x:clamp((e.clientX-r.left)*W/r.width,0,W),y:clamp((e.clientY-r.top)*H/r.height,0,H)};
+}
+function cancel(){if(pointer){pointer=null;if(!feed)game.cancel()}}
+function advance(){
+ const now=performance.now(),dt=Math.max(0,(now-last)/1000);last=now;
+ if(paused||over)return;
+ frame+=dt;
+ if(running&&!feed){
+  time=Math.min(30,time+dt);
+  if(time>=30){seconds=0;finish();return}
+  // 按住蓄力本身是有效操作，松手后的空闲时间才计入断连。
+  if(combo&&time-lastHit>1&&!game.charging?.())miss();
+  if(seconds!==Math.ceil(30-time)){
+   seconds=Math.ceil(30-time);if(seconds<=5)sfx('pulse');hud();
+  }
+ }
+ draw(Math.min(dt,.05));
+}
+function draw(dt){game.draw(dt);effects(dt)}
+function loop(){advance();requestAnimationFrame(loop)}
+field.onpointerdown=$('enter').onpointerdown=e=>{
+ if(feed&&pointer&&pointer.id!==e.pointerId){cancel();return}
+ if(over||paused||pointer||!e.isPrimary||e.button!==0)return;
+ advance();if(over)return;
+ const p=point(e);
+ if(feed&&innerHeight>=innerWidth&&(p.x<W*.2||p.x>W*.8||p.y<H*.15||p.y>H*.75))return;
+ pointer={...p,id:e.pointerId,start:frame,moved:false,entry:e.currentTarget===$('enter')};
+ if(feed)return;
+ e.preventDefault();
+ if(field.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)field.setPointerCapture(e.pointerId);
+ enableAudio();sfx('start');running=true;game.down(p);draw(0);
+};
+field.onpointermove=$('enter').onpointermove=e=>{
+ if(e.pointerId!==pointer?.id||paused||over)return;
+ const p=point(e);
+ if(feed){if(Math.hypot(p.x-pointer.x,p.y-pointer.y)>10)pointer.moved=true;return}
+ if(performance.now()-last>=16)advance();
+ if(pointer)game.move(p);
+};
+field.onpointerup=$('enter').onpointerup=e=>{
+ if(e.pointerId!==pointer?.id||paused||over)return;
+ advance();if(!pointer)return;
+ const p=point(e),old=pointer;pointer=null;
+ if(feed){
+  if(old.entry!==(e.currentTarget===$('enter'))||old.moved||frame-old.start>.4||Math.hypot(p.x-old.x,p.y-old.y)>10)return;
+  // 浏览器本地防误触，首击即时反馈。该间隔只用于抑制重复事件，不参与判分。
+  if(previewAt!==null&&frame-previewAt<.32)return;
+  if(old.entry){changeScene(false);return}
+  previewAt=frame;demo=true;game.preview(p);$('enter').hidden=false;
+ }else game.up(p);
+ draw(0);
+};
+field.onpointercancel=field.onlostpointercapture=$('enter').onpointercancel=$('enter').onlostpointercapture=e=>{
+ if(e.pointerId===pointer?.id)cancel();
+};
+field.oncontextmenu=e=>{if(!feed)e.preventDefault()};
+window.addEventListener('blur',cancel);
+Platform.lifecycle(hidden=>{
+ paused=hidden;last=performance.now();cancel();
+ if(ac&&hidden){stopAudio();ac.suspend().catch(()=>{})}
+ if(ac&&!hidden&&enabled)ac.resume().catch(()=>{});
+});
+window.addEventListener('pointerup',e=>{if(feed&&e.pointerId===pointer?.id)cancel()});
+function layout(){
+ const {width,height}=field.getBoundingClientRect();if(!width||!height)return;
+ const ratio=Math.min(2,window.devicePixelRatio||1);
+ const w=Math.round(width*ratio),h=Math.round(height*ratio);
+ if(field.width===w&&field.height===h)return;
+ cancel();H=height*W/width;dpr=w/W;
+ field.width=w;field.height=h;ctx.setTransform(dpr,0,0,h/H,0,0);
+ game.resize();draw(0);
+}
+// 动态偏好只收掉装饰，绝不暂停游戏时钟、重置触摸或重放奖励。
+function changeMotion(){
+ reduced=motion.matches;
+ if(reduced){fx=[];flash=0;$('flash').style.opacity=0}
+}
+if(motion.addEventListener)motion.addEventListener('change',changeMotion);
+else motion.addListener?.(changeMotion);
+// 只读观察口，验收脚本通过真实输入推进，不能直接改分或跳关。
+window.render_game_to_text=()=>JSON.stringify({id:game.id,mode:feed?'feed':over?'result':running?'playing':'ready',
+ paused,score,combo,peak,seconds,best,enabled,held:!!pointer,demo,previewAt,elapsed:time,
+ visual:{reduced,particles:fx.length,flash,labels:words.length},
+ soundStatus:!samples.length?'no-samples':!AudioEngine?'unsupported':'configured',stats:game.stats()});
+layout();reset();window.addEventListener('resize',layout);
+requestAnimationFrame(loop);
+})();
+window.gameAssetsReady.catch(error=>{
+ const area=document.querySelector('main');
+ area.style.visibility='';area.textContent='无法初始化游戏，'+error.message;
+ console.error(error);
+});
+</script>
+</body>
+</html>

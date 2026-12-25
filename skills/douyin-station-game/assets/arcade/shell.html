@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="@top@">
+<title>@title@ · 本地作品</title>
+<style>
+:root{--ink:@ink@;--ink-rgb:@rgb@;--accent:@accent@;--btn:@button@;--bg:linear-gradient(165deg,@top@ 3%,@middle@ 48%,@bottom@ 100%);--sheet:@sheet@}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden;font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:@top@;background-image:var(--bg);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+button{color:inherit;font:inherit;cursor:pointer;border:0;display:inline-flex;align-items:center;justify-content:center;background:none;padding:0;min-height:44px;min-width:44px;touch-action:manipulation}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+main{position:relative;width:min(100vw,55vh,500px);height:min(100vh,calc(100vw * 2.23),1050px);width:min(100vw,55dvh,500px);height:min(100dvh,223vw,1050px);container-type:size;isolation:isolate;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-top:max(env(safe-area-inset-top),1.6vh);padding-bottom:max(env(safe-area-inset-bottom),2vh)}
+@media(min-aspect-ratio:2/3){body{background-color:#231f2a;background-image:linear-gradient(#1415212a,#1415214a),var(--bg)}main{box-shadow:0 0 90px #110e282b}}
+header{width:100%;display:flex;gap:1.5cqw;align-items:center;padding:0 max(11.3cqw,44px) 0 5cqw}
+#values{display:flex;gap:5cqw;align-items:center;margin-right:auto}
+small{font-size:clamp(11px,3.2cqw,15px);font-weight:700;display:block;letter-spacing:.09em;opacity:.8;line-height:1.2}
+b{display:block;font-size:clamp(18px,6.3cqw,32px);line-height:1.12;margin-top:.4cqw}
+#values div+div b{font-size:clamp(17px,5.5cqw,27px);opacity:.88}
+.ico{width:11.8cqw;height:11.8cqw;border-radius:50%;border:1px solid rgba(var(--ink-rgb),.14);background:var(--sheet)}
+#sound[aria-pressed=true] #muted,#sound[aria-pressed=false] #live{display:none}
+#brand{text-align:center;flex:1;max-height:27cqw;display:flex;flex-direction:column;justify-content:center;gap:1.4cqw}
+h1,h2,p{margin:0}
+h1{font-size:10cqw;letter-spacing:.065em;line-height:1.14;font-weight:900}
+.serif h1,.serif h2{font-family:"STSong","Songti SC","SimSun",serif;letter-spacing:.1em}
+#cat{display:flex;align-items:center;justify-content:center;gap:3cqw;font-size:max(11px,3.3cqw);letter-spacing:.26em;line-height:1.3;font-weight:700}
+#cat:before,#cat:after{content:"";height:1.5px;width:8cqw;background:currentColor;opacity:.42}
+#stage{width:100%;position:relative;flex:none;aspect-ratio:39/43}
+#field,#surface{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-touch-callout:none}
+#field{pointer-events:none}
+#surface{left:max(28px,8%);right:max(44px,11.282%);width:auto;touch-action:none;cursor:pointer}
+#panel{width:92%;min-height:30cqw;margin:1.8cqw auto 0;display:flex;align-items:center;justify-content:center;text-align:center}
+#play,#result,#prologue{width:100%}
+h2,#hint{font-size:clamp(15px,5.25cqw,26px);font-weight:800;line-height:1.32}
+#hint{letter-spacing:.008em;text-wrap:balance}
+#detail,#hook{font-size:max(13px,3.85cqw);line-height:1.5;margin:1.2cqw auto 0;font-weight:600;text-wrap:balance}
+#rack{display:flex;align-items:center;justify-content:center;gap:3cqw;margin-top:2.8cqw;min-height:11cqw}
+#meter{max-width:70%;min-width:42%;flex:1}
+#meter[hidden]+#option{min-width:52%}
+#option:not([hidden]){margin-right:max(8cqw,32px);padding-inline:.75em;flex-shrink:0}
+#meter:has(+ #option:not([hidden])){min-width:0}
+#label{font-size:max(13px,3.8cqw);font-weight:700;line-height:1.35}
+#rail{margin:1.7cqw auto 0;width:90%;height:max(6px,2cqw);border-radius:99px;background:rgba(var(--ink-rgb),.14);overflow:hidden}
+#fill{background:var(--accent);height:100%;transform-origin:left;border-radius:99px}
+.pill{border-radius:99px;padding:.5em 1.15em;font-size:max(14px,4cqw);font-weight:800;white-space:nowrap;background:var(--sheet);border:1px solid rgba(var(--ink-rgb),.15);gap:1.5cqw}
+.primary{background:var(--accent);color:var(--btn);border:1px solid rgba(var(--ink-rgb),.13);box-shadow:0 4px 0 rgba(var(--ink-rgb),.14)}
+.actions{display:flex;gap:1.4cqw;justify-content:center;margin:2.6cqw max(9.5cqw,34px) 0 2.5cqw}
+.actions .pill{flex:1;padding:.44em .52em}
+.actions #save{flex:.84}
+.actions #save svg{width:4.4cqw;height:4.4cqw}
+#status{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);background:#131b2bef;color:#fff;border-radius:18px;padding:14px 20px;font-size:16px;width:max-content;max-width:86%;z-index:2;text-align:center;pointer-events:none}
+#status:empty{display:none}
+#enter{margin-top:2.8cqw;min-width:54%;min-height:48px}
+.feed #brand,.feed #panel,.feed #stage{position:absolute}
+.feed header,.feed #play,.feed #result,.feed #cat{display:none!important}
+.feed #brand{top:15.5%;height:6%;width:61%}
+.feed h1{font-size:min(7cqw,3.6cqh)}
+.feed #stage{width:min(62%,30cqh);top:21.6%}
+.feed #surface{inset:0;touch-action:pan-y;cursor:pointer}
+.feed #panel{top:56%;width:61%;min-height:0;height:18%;margin:0}
+.feed h2{font-size:min(4.65cqw,2.5cqh)}
+.feed #enter{font-size:min(4cqw,2.5cqh)}
+#leave{position:absolute;display:none;left:5cqw;top:max(12px,env(safe-area-inset-top));font-size:14px;font-weight:700}
+.feed #leave{display:inline-flex}
+@container(height < 192cqw){
+ #cat{display:none}
+ header{gap:1cqw;padding-left:3.5cqw}
+ #values{gap:3cqw}
+ #brand{max-height:18cqw;min-height:11cqw}
+ h1{font-size:8.2cqw}
+ #rack{margin-top:1.4cqw}
+ #panel{min-height:26cqw;margin:0}
+ #detail{font-size:max(12px,3.65cqw);margin-top:.8cqw}
+ .actions{margin-top:1.5cqw}
+}
+@media(max-height:490px) and (orientation:landscape){body{overflow:auto;place-items:start center}main{height:660px;width:350px}}
+</style>
+<main id="app">
+ <button id="leave" hidden>‹　游乐场</button>
+ <header>
+  <button id="back" class="ico" aria-label="返回" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="values"><div><small>本局</small><b id="score">0</b></div><div><small>最佳</small><b id="best">0</b></div></div>
+  <button class="ico" id="sound" aria-label="音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="muted" d="m16 10 5 5m-5 0 5-5"/><path id="live" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+  <button class="ico" id="reset" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6"/></svg></button>
+ </header>
+ <div id="brand"><div id="cat">@tag@</div><h1>@title@</h1></div>
+ <div id="stage">
+  <canvas id="field" width="780" height="860" aria-label="@title@，@hint@"></canvas>
+  <div id="surface" role="presentation"></div>
+ </div>
+ <section id="panel">
+  <div id="play"><p id="hint">@hint@</p><div id="rack">
+   <div id="meter"><div id="label"></div><div id="rail"><div id="fill"></div></div></div>
+   <button class="pill" id="option" hidden></button>
+  </div></div>
+  <div id="result" hidden aria-live="polite"><h2 id="ending"></h2><p id="detail"></p>
+   <div class="actions">
+    <button class="pill" id="save" aria-label="保存本局纪念卡"><svg viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M4 16v4h16v-4"/></svg>存图</button>
+    <button class="pill" id="same">同局再试</button>
+    <button class="pill primary" id="again">换一局</button>
+   </div>
+  </div>
+  <div id="prologue" hidden><h2 id="hook">点一下，试试手感</h2><button class="pill primary" id="enter" hidden>开始玩</button></div>
+ </section>
+ <div role="status" id="status">准备画面中…</div>
+ <noscript>请使用支持 JavaScript 的浏览器打开。</noscript>
+</main>
+<script>
+"use strict";
+(()=>{
+/* @modules@ */
+})();
+</script>
+</html>
