@@ -1,4 +1,4 @@
-![抖音小站游戏工坊 · 从一个好点子，到能在手机上玩的游戏](https://raw.githubusercontent.com/Starry-cz/douyin-station-game/bc975de8debd2a5073db86e897f852c51a832f44/docs/workshop.jpg)
+![抖音小站游戏工坊 · 从一个好点子，到能在手机上玩的游戏](https://cdn.jsdelivr.net/gh/Starry-cz/douyin-station-game@bc975de8debd2a5073db86e897f852c51a832f44/docs/workshop.jpg)
 
 <p align="center">
   <a href="https://github.com/Starry-cz/douyin-station-game/releases/latest/download/douyin-station-game.zip"><strong>下载 Skill</strong></a> ·
@@ -30,7 +30,7 @@ npx skills add Starry-cz/douyin-station-game --skill douyin-station-game
 
 以下是用这套 Skill 开发的部分游戏。[查看原图](docs/game-gallery.png)
 
-[![小游戏合集](docs/game-gallery.webp)](docs/game-gallery.png)
+[![小游戏合集](https://cdn.jsdelivr.net/gh/Starry-cz/douyin-station-game@d95b72347e46da245d9f76b783a9490fdc342c9b/docs/game-gallery.webp)](docs/game-gallery.png)
 
 ## 游戏开发流程
 
