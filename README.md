@@ -28,7 +28,7 @@ npx skills add Starry-cz/douyin-station-game --skill douyin-station-game
 
 ## 开发案例
 
-以下是用这套 Skill 开发的部分游戏。[查看原图](docs/game-gallery.png)
+以下游戏均用这套 Skill 开发。[查看原图](docs/game-gallery.png)
 
 [![小游戏合集](https://cdn.jsdelivr.net/gh/Starry-cz/douyin-station-game@d95b72347e46da245d9f76b783a9490fdc342c9b/docs/game-gallery.webp)](docs/game-gallery.png)
 
