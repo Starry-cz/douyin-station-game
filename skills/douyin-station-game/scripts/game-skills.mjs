@@ -19,6 +19,9 @@ for (const [id, {repo,ref,dirs}] of Object.entries(providers)) {
   }
 }
 
+// 区分语音表演与素材混音。音乐、音效、音频前的“配”并不代表配音。
+const voice=/配音(?!效|乐|频)|旁白|画外音|人声|说话声|录(?:制)?台词|台词配读|语音串场|试音|试声|语音合成|合成语音|角色语音|语音播[放报]|语音台词|台词(?:录制|表演|配读)|\b(?:tts|voice[ -]?over|voice acting|text[- ]to[- ]speech)\b|qwen3[- ]?tts|index[- ]?tts|cosyvoice|fish[- ]?speech/i;
+const audio=/音乐|配乐|混音|音量|音频|音轨|声效|音效|背景音|拟音|环境声|脚步声|碰撞声|爆汁声|破裂声|提示音|打击音|无缝循环|循环接缝|循环点|爆音|叠播|响度|电流声|静音开关|开声|没声|无声|听不到|听不清|盖住(?:了)?(?:旁白|台词|人声)|\b(?:bgm|sfx|ost|music|soundtrack|foley|ambience|ducking|sound effects?|audio|web ?audio|howler|wwise|fmod|mp3|lufs)\b/i;
 // 仅为常见中英文任务选择入口。其余专长由上游 router 或调用者按限定名选择。
 const routes = [
   // 先判断这次要交付什么。例如“Phaser 关卡盲测”主要需要盲测方法。
@@ -28,24 +31,26 @@ const routes = [
   ['8-11', /测试计划|测试方案|qa plan/i, 'studio:qa-plan'],
   ['8-11', /Game-Anything.*盲测包|Game-Anything.*blind pack/i, 'anything:ga-blind-playtest'],
   ['8-11', /盲测|无提示试玩|盲玩|复现试玩/i, 'craft:gamedev-craft-playtesting'],
-  // 先看要定位的故障，避免把“试玩发现误触”分到常规试玩。
-  ['8-11', /白屏|加载慢|冷启|loading/i, 'craft:gamedev-craft-loading'],
-  ['8-11', /three.*(?:掉帧|卡顿|性能|低帧率|performance)|(?:掉帧|卡顿|性能|低帧率|performance).*three/i, 'three:threejs-performance'],
-  ['8-11', /掉帧|卡顿|性能瓶颈|性能优化|优化性能|低帧率|fps drop|performance/i, 'dev:performance-optimization'],
-  ['8-11', /phaser.*(?:碰撞|穿墙|物理|physics)|(?:碰撞|穿墙|物理|physics).*phaser/i, 'dev:phaser-arcade-physics'],
-  ['8-11', /失手重开|失败恢复|重试体验/i, 'craft:gamedev-craft-recovery'],
-  ['8-11', /新手引导|上手难|onboarding/i, 'craft:gamedev-craft-onboarding'],
-  ['8-11', /镜头跟随|相机跟随|camera follow/i, 'dev:camera-systems'],
-  ['8-11', /穿模|穿墙|碰撞|物理调试|physics/i, 'dev:physics-tuning'],
-  ['8-11', /触控|触摸|输入延迟|断触|点不动|误触|pointer/i, 'dev:input-systems'],
-  ['8-11', /gamefactory|3a手感/i, 'game3a:game-feel'],
-  ['8-11', /打击感|手感|顿帧|命中反馈|打击反馈|爆汁|震屏|hit.stop|game feel/i, 'dev:game-feel'],
-  ['8-11', /玩法回归|交互回归|截图验收|(?:试玩|测试|回归|playtest).*(?:UI|HUD|界面)|(?:UI|HUD|界面).*(?:试玩|测试|回归|playtest)/i, 'web:game-playtest'],
-  ['8-11', /试玩|浏览器测试|playtest|回归测试/i, 'dev:web-game-playtest'],
   // 设计还在纸面时，方案评审优先于稿子里提到的题材。
   ['2-6', /玩法审查|玩法评审|game design review/i, 'ag:game-design'],
   ['2-6', /方案评审|审稿|规则冲突|设计评审|design review/i, 'studio:design-review'],
   ['2-6', /策划案|初步方案|最终版?方案|设计文档|gdd/i, 'dev:game-docs'],
+  // 先看要定位的故障，避免把“试玩发现误触”分到常规试玩。
+  ['8-11', /白屏|加载慢|冷启|loading/i, 'craft:gamedev-craft-loading'],
+  ['8-11', /three.*(?:掉帧|卡顿|性能|低帧率|performance)|(?:掉帧|卡顿|性能|低帧率|performance).*three/i, 'three:threejs-performance'],
+  ['8-11', /掉帧|卡顿|性能瓶颈|性能优化|优化性能|低帧率|fps drop|performance/i, 'dev:performance-optimization'],
+  ['8-11', /phaser.*(?:碰撞(?!声|音)|穿墙|物理|physics)|(?:碰撞(?!声|音)|穿墙|物理|physics).*phaser/i, 'dev:phaser-arcade-physics'],
+  ['8-11', /失手重开|失败恢复|重试体验/i, 'craft:gamedev-craft-recovery'],
+  ['8-11', /新手引导|上手难|onboarding/i, 'craft:gamedev-craft-onboarding'],
+  ['8-11', /镜头跟随|相机跟随|camera follow/i, 'dev:camera-systems'],
+  ['8-11', /穿模|穿墙|碰撞(?!声|音)|物理调试|physics/i, 'dev:physics-tuning'],
+  ['8-11', /触控|触摸|输入延迟|断触|点不动|误触|pointer/i, 'dev:input-systems'],
+  // 明确要做爆汁声、脚步声时，不应由“爆汁”或“NPC”把任务分到手感或生图。
+  ['5-12', audio, 'dev:audio-design','references/audio.md'],
+  ['8-11', /gamefactory|3a手感/i, 'game3a:game-feel'],
+  ['8-11', /打击感|手感|顿帧|命中反馈|打击反馈|爆汁|震屏|hit.stop|game feel/i, 'dev:game-feel'],
+  ['8-11', /玩法回归|交互回归|截图验收|(?:试玩|测试|回归|playtest).*(?:UI|HUD|界面)|(?:UI|HUD|界面).*(?:试玩|测试|回归|playtest)/i, 'web:game-playtest'],
+  ['8-11', /试玩|浏览器测试|playtest|回归测试/i, 'dev:web-game-playtest'],
   ['1-4', /小说|原著|拆书|novel adaptation/i, 'novel:novel-game-analyze'],
   ['1', /选题|找灵感|脑暴|创意|brainstorm/i, 'studio:brainstorm'],
   ['1-4', /好不好玩|不好玩|没意思|可玩性|乐趣|sakurai/i, 'saku:sakurai'],
@@ -53,15 +58,15 @@ const routes = [
   ['5-6', /资产清单|素材清单|素材规划|资产规划/i, 'god:asset-gen'],
   ['5-6', /画风|美术风格|美术规范|art bible/i, 'studio:art-bible'],
   ['5-6', /技术选型|技术方案|引擎选择|网页架构|web.game.foundations/i, 'web:web-game-foundations'],
-  // 人声表演先读本地指引。外部 audio-design 负责混音，不会合成语音。
-  ['5-12', /配音(?!效|乐|频)|旁白|画外音|人声|音色|试音|试声|语音合成|合成语音|角色语音|语音播[放报]|语音台词|台词(?:录制|表演|配读)|\b(?:tts|voice[ -]?over|voice acting|text[- ]to[- ]speech)\b|qwen3[- ]?tts|index[- ]?tts|cosyvoice|fish[- ]?speech/i, 'dev:audio-design','references/voice.md'],
+  ['5-12', voice, 'dev:audio-design','references/voice.md'],
+  ['5-12', /音色/, 'dev:audio-design','references/voice.md'],
   ['5-11', /像素特效|像素粒子|pixelfx/i, 'px:pixelfx'],
   ['5-11', /精灵管线|图集合成|动作图集|动画图集|精灵表|sprite.sheet|sprite pipeline/i, 'web:sprite-pipeline'],
   ['5-11', /图生模型|图转3d|建模|blender/i, 'blender:blender-image-to-3d'],
   ['5-11', /八向|8方向|八方向|像素角色|pixel.character/i, 'nb:nb3-pixel-character-craft'],
   ['5-11', /精灵生成|sprite-gen/i, 'spr:sprite-gen'],
   ['5-11', /角色生图|角色素材|精灵图|角色母图|立绘|人物生图|角色图|人物素材|2d角色|generate2dsprite/i, 'forge:generate2dsprite'],
-  ['5-11', /背景音|配乐|音效|声音|audio/i, 'dev:audio-design'],
+  ['5-12', /声音/, 'dev:audio-design','references/audio.md'],
   ['5-11', /贴图|美术素材|生成素材|道具图|背景图|场景图|场景素材|场景原画|首批素材|asset creation/i, 'dev:create-game-assets'],
   ['5-11', /界面|按钮|布局|hud|游戏ui|game ui/i, 'web:game-ui-frontend'],
   ['7', /角色|人物|主角|npc/i, 'forge:generate2dsprite'],
@@ -111,6 +116,7 @@ export function plan({stage,task='',skill,doc='SKILL.md'}) {
   const file=item.dir+doc;
   return {stage:Number(stage),key,repo:item.repo,ref:item.ref,file,
     ...(!skill && match?.[3] ? {localGuide:match[3]} : {}),
+    ...(!skill && match?.[3]==='references/audio.md' && (voice.test(focus)||/台词|对白/.test(focus)) ? {voiceGuide:'references/voice.md'} : {}),
     url:'https://github.com/'+item.repo+'/blob/'+item.ref+'/'+file};
 }
 
@@ -189,7 +195,7 @@ async function main(){
   }
   const route=plan(v);
   if(v.plan){console.log(JSON.stringify(route));return}
-  if(route.localGuide)console.log('配音先读本技能的 '+route.localGuide+'。外部文档只补充混音，当前命令不生成声音。');
+  if(route.localGuide)console.log('先读本技能的 '+[route.localGuide,route.voiceGuide].filter(Boolean).join(' 和 ')+'。外部资料补充声音设计，当前命令不生成音频。');
   const {body,origin}=await loadGuide(route,v.local);
   const scope=route.stage<=6?'仅研究与纸面方案':route.stage===7?'仅核准的首批素材':route.stage===12?'仅核准成品验收':'仅本步获准范围';
   console.log('[外部资料开始]',route.key,'第'+route.stage+'步',scope,origin);

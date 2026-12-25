@@ -18,6 +18,16 @@ LIMITS = dict(zipExclusive=50*MIB, expanded=256*MIB, entries=10000,
 ROOT_FILES = ("game.js", "game.json", "project.config.json")
 CODE = {".js", ".mjs", ".cjs", ".json"}
 TEXT = CODE | {".html", ".htm", ".css", ".svg"}
+# 音频增量单独标版本。静态线索不等同于官方转换后的 common.runtime-audio 判定。
+AUDIO_RULES = "douyin-interact-bridge-skill 1.3.1 / references/resources.md"
+MP3_PREFIX = 64 * 1024
+OTHER_AUDIO = {".wav", ".ogg", ".aac", ".m4a", ".flac", ".opus", ".weba", ".aif", ".aiff"}
+AUDIO_NODES = (r"(?:Oscillator|BiquadFilter|IIRFilter|StereoPanner|Panner|Convolver|Delay|"
+               r"DynamicsCompressor|WaveShaper|ConstantSource)")
+AUDIO_CALL = re.compile(
+    rf"(?:\.\s*(create(?:{AUDIO_NODES}|PeriodicWave))\s*(?:\?\.\s*)?|"
+    rf"\bnew\s+({AUDIO_NODES}Node|PeriodicWave)\s*)\(")
+JS_SKIP = re.compile(r"""//[^\r\n]*|/\*.*?(?:\*/|\Z)|'[^'\r\n]*'|"[^"\r\n]*"|`[^`]*`""", re.S)
 # 静态命中只能提示复核。避免把 XML 命名空间和普通注释当真实请求。
 REMOTE = re.compile(
     r"""(?:\b(?:src|href|poster)\s*[:=]|\b(?:fetch|import|WebSocket|url|EventSource)\s*\(|"""
@@ -29,6 +39,7 @@ MANUAL = [
     "Feed 静音单击可玩，双击、快连、拖动、长按无专属动作或奖励，详情可正常操作。",
     "按 SDK 快照核对布局与命中区，验证原生控件、左侧返回、详情右侧 44pt 及底部手势。",
     "同实例进出保留真实进度，测独立详情冷启动、暂停恢复、断网缺图、读档失败与慢读合并。",
+    "若有 BGM，宿主开声滑入 Feed 不点按即听到，原生统一开关有效。另查循环、台词、离屏与恢复。帧头不能代替实听和官方校验。",
     "对同一最终产物完成官方校验、双 DPR 全量自检、截图复核和投稿状态确认。已投稿不得覆盖更新。"
 ]
 
@@ -43,6 +54,43 @@ def valid_path(name):
     return (name and len(name.encode("utf-8")) <= LIMITS["pathBytes"]
             and not re.match(r"^[A-Za-z]:", name) and "\\" not in name and "\0" not in name
             and not any(p in ("", ".", "..") for p in name.removesuffix("/").split("/")))
+
+
+def mp3_rate(prefix):
+    """仅检查开头两帧的 Layer III 帧头和长度，不扫描标签内伪同步字，不解码。"""
+    pos = 0
+    if prefix.startswith(b"ID3"):
+        if len(prefix) < 10 or prefix[3] not in (2, 3, 4) or max(prefix[6:10]) > 127:
+            return None
+        # ID3v2 标签长度每字节只有低 7 位有效，不含头和可选的 v2.4 尾。
+        pos = 10 + sum(byte << shift for byte, shift in zip(prefix[6:10], (21, 14, 7, 0)))
+        if prefix[3] == 4 and prefix[5] & 0x10:
+            if prefix[pos:pos+10] != b"3DI" + prefix[3:10]:
+                return None
+            pos += 10
+    rate = None
+    for _ in range(2):
+        if pos + 4 > len(prefix):
+            return None
+        sync, flags, fmt, mode = prefix[pos:pos+4]
+        version, bitrate, sample = (flags >> 3) & 3, fmt >> 4, (fmt >> 2) & 3
+        # 检查 11 位帧同步、Layer III 和保留值。无法推算帧长的自由码率也交人工核查。
+        if (sync != 255 or (flags & 0xe6) != 0xe2 or version == 1 or sample == 3
+                or bitrate in (0, 15) or (mode & 3) == 2):
+            return None
+        # MPEG-1 / 2 / 2.5。逐帧读取码率和填充位，允许 VBR。
+        hz = (44100, 48000, 32000)[sample] // {3: 1, 2: 2, 0: 4}[version]
+        if rate is not None and hz != rate:
+            return None
+        rate = hz
+        if version == 3:
+            kbps = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)[bitrate]
+            pos += 144000 * kbps // hz
+        else:
+            kbps = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)[bitrate]
+            pos += 72000 * kbps // hz
+        pos += (fmt >> 1) & 1
+    return rate if pos <= len(prefix) else None
 
 
 def image_header(file):
@@ -72,15 +120,27 @@ def image_header(file):
 class Audit:
     def __init__(self, path):
         self.data = dict(target=path.name, rules="douyin-interact-bridge-skill 1.3.0 / 2026-12-24",
-                         limits=LIMITS, metrics={}, errors=[], pending=[], warnings=[],
+                         audioRules=AUDIO_RULES, limits=LIMITS, metrics={}, errors=[], pending=[], warnings=[],
                          manual=MANUAL, officialCheck="未运行", onlineStatus="未查询")
         self.metrics = self.data["metrics"]
-        self.metrics.update(layoutSamples=0, declaredSubmitted=None, saveBytes=None)
+        self.metrics.update(layoutSamples=0, declaredSubmitted=None, saveBytes=None,
+                            mp3RatesHz={}, mp3Unverified=0)
         self.errors = self.data["errors"]
         self.pending = self.data["pending"]
         self.warnings = self.data["warnings"]
         self.calls = set()
         self.entry_calls = set()
+
+    def audio_file(self, name, stream):
+        rate = mp3_rate(stream.read(MP3_PREFIX))
+        if rate is None:
+            self.metrics["mp3Unverified"] += 1
+            self.audio_hints.append(name + " 前 64 KiB 无法确认连续两帧 MP3，核对标签、完整解码与采样率")
+            return
+        counts = self.metrics["mp3RatesHz"]
+        counts[str(rate)] = counts.get(str(rate), 0) + 1
+        if rate != 44100:
+            self.audio_hints.append(f"{name} MP3 帧头为 {rate} Hz，正式音频需转为 44.1 kHz MP3 后复听")
 
     def scan(self, name, raw):
         text = raw.decode("utf-8-sig", errors="replace")
@@ -100,13 +160,23 @@ class Audit:
             self.pending.append(name + " 疑似引用 WOFF2，检查并替换为合规字体")
         if re.search(r"data:image/webp[;,]", text, re.I):
             self.warnings.append(name + " 内嵌 WebP，转正式工程时核对编译支持并准备 PNG/JPG")
-        if re.search(r"data:audio/(?:x-)?wav[;,]", text, re.I):
-            self.warnings.append(name + " 内嵌 WAV，正式适配时按工具要求转换并核对回放")
+        embedded = re.search(r"data:audio/(?:x-)?(wav|ogg|aac|mp4|flac|opus|webm|aiff)[;,]", text, re.I)
+        if embedded:
+            self.warnings.append(f"{name} 内嵌 {embedded[1].upper()}，正式交付改为 44.1 kHz MP3 并复听")
+        if PurePosixPath(name).suffix.lower() in (".js", ".mjs", ".cjs", ".htm", ".html") and AUDIO_CALL.search(text):
+            # 跳过常见注释、字符串和转义，保留行号。动态调用、模板插值等仍需人工核对。
+            code = JS_SKIP.sub(lambda m: " " + "\n" * m[0].count("\n"), re.sub(r"\\[^\r\n]", "  ", text))
+            found = AUDIO_CALL.search(code)
+            if found:
+                self.audio_hints.append(f"{name}:{code.count(chr(10), 0, found.start())+1} "
+                                        f"疑似运行时音频处理 {found[1] or found[2]}，核对实际调用、构建前预制与 "
+                                        "common.runtime-audio 官方转换结果")
         if re.search(r"\b(?:dblclick|ondblclick)\b", text, re.I):
             self.pending.append(name + " 存在双击处理，核对 Feed 是否绑定该行为")
 
     def inspect_files(self, files, package):
         # files 为路径到字节数的映射。ZIP 的条目统计另含显式目录。
+        self.audio_hints = self.pending if package else self.warnings
         if package:
             for name in ROOT_FILES:
                 if not files.get(name):
@@ -118,9 +188,10 @@ class Audit:
                 total += size
                 if size > LIMITS["codeFile"]:
                     (self.errors if package else self.warnings).append(name + " 超过 16 MiB 代码文件上限")
-            if ext in (".webp", ".ogg", ".wav", ".woff2"):
-                msg = {".webp": "平台编译可能剔除，改 PNG/JPG", ".woff2": "正式包不能保留 WOFF2",
-                       ".ogg": "改为 44.1 kHz MP3", ".wav": "正式音频改为 44.1 kHz MP3"}[ext]
+            if ext in OTHER_AUDIO:
+                self.warnings.append(name + " 正式交付移出母带，播放素材转为 44.1 kHz MP3 并复听")
+            if ext in (".webp", ".woff2"):
+                msg = {".webp": "平台编译可能剔除，改 PNG/JPG", ".woff2": "正式包不能保留 WOFF2"}[ext]
                 (self.errors if package and ext == ".woff2" else self.warnings).append(name + " " + msg)
         self.metrics["codeBytes"] = total
         if total > LIMITS["codeTotal"]:
@@ -204,6 +275,8 @@ class Audit:
                     if PurePosixPath(name).suffix.lower() in TEXT:
                         self.pending.append("超大文本未静态扫描 " + name)
                     with z.open(name) as f:
+                        if PurePosixPath(name).suffix.lower() == ".mp3":
+                            self.audio_file(name, f)
                         while f.read(1024*1024):
                             pass
             self.metrics["zipRead"] = "完成"
@@ -226,6 +299,9 @@ class Audit:
         if package and not self.errors:
             self.configs(files, lambda name: (base/name).read_bytes())
         for name, size in files.items():
+            if PurePosixPath(name).suffix.lower() == ".mp3":
+                with (base/name).open("rb") as f:
+                    self.audio_file(name, f)
             if PurePosixPath(name).suffix.lower() in TEXT:
                 if size <= LIMITS["codeFile"]:
                     self.scan(name, (base/name).read_bytes())

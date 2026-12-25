@@ -23,7 +23,7 @@
 - `hook` 用 36 字内的可兑现问题或目标。`hint` 是详情首击，`feedHint` 是推荐预演首击，`afterHint` 解释首击的后果，各不超过 18 字。`decision` 写决定和判定，`retry` 写再试能改什么，`reference` 写真实参考游戏名，链接与借鉴范围沿用选题记录。独立构思标明对照作品与假设。不同文件名不等于不同机制。
 - `probe` 为 `[x,y]`，必须是首局可触点，使用 390 × 430 逻辑坐标，移动物体用真正有效的起手位置。`art` 是本地图片键数组。`seed / bytes / traces` 由构建器生成，勿把 `batch.json` 当作内容表重新导入。
 - 按[美术资产流程](build.md#先做美术资产再合成)把本款用到的图放进计划同级的 `images/`。例如 `"art":["lake","boat"]` 对应 `images/lake.png`、`images/boat.png`。在 `draw()` 用 `a.images.lake` 和 `a.images.boat` 按顺序绘制，船的位置与判定共用坐标。`art` 只声明打包和加载，不会自动换画面。模板没有相应绘制点时，在项目副本里改用自编模块接图。
-- 所有图片从同项目的 `images/` 读取。`journey` 需要自备 `images/friends.png`，按从左到右、从上到下的顺序放置四格角色。可选短音效从 `audio/` 读取，文件名为 `tap.wav`、`shard.wav`、`water.wav`、`swish.wav`。有音效时需提供 `tap.wav` 作为开声回执。无音效时隐藏开关。旁白与角色对白见[游戏配音](voice.md)。
+- 所有图片从同项目的 `images/` 读取。`journey` 需要自备 `images/friends.png`，按从左到右、从上到下的顺序放置四格角色。可选短音效从 `audio/` 读取，文件名为 `tap.wav`、`shard.wav`、`water.wav`、`swish.wav`。有音效时需提供 `tap.wav` 作为开声回执。无音效时隐藏开关。每种短效最多同时一路，重开、回推荐页、隐藏页面都停止旧声。旁白、配乐或混音按[游戏声音](audio.md)在项目中另接，`--audio` 仅供单款 `build.mjs`。
 
 ## 新玩法代码与验收操作
 

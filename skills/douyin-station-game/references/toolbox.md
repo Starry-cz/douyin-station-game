@@ -15,6 +15,7 @@
 
 ```sh
 node scripts/game-skills.mjs --stage 4 --task "升级消耗与回本" --plan
+node scripts/game-skills.mjs --stage 5 --task "游戏音乐和判定音效" --plan
 node scripts/game-skills.mjs --stage 7 --task "角色配音与试音" --plan
 node scripts/game-skills.mjs --stage 4 --task "升级消耗与回本"
 node scripts/game-skills.mjs --stage 11 --task "Phaser 关卡盲测"
@@ -35,7 +36,8 @@ node scripts/game-skills.mjs --stage 8 --skill dev:game-feel --local "/path/to/a
 | 开头能吸引人，后面却没变化 | `studio:brainstorm` 拓展方向，`saku:sakurai` 评审乐趣，`ag:game-design` 检查玩家选择。`saku` 是社区整理，引用时标明来源 |
 | 分支叙事、长线模拟、资源与成长 | `novel:game-design` 推演分支，`anything:ga-simulation` 梳理模拟规则，`anything:ga-economy-balance` 核算回本，`studio:balance-check` 复核难度 |
 | 素材清单、主角、动作与特效 | `god:asset-gen` 规划，`forge:generate2dsprite` 主图，`nb:nb3-pixel-character-craft` 多方向像素角色，`spr:sprite-gen` 精灵生成，`web:sprite-pipeline` 对齐动作，`px:pixelfx` 特效 |
-| 配音、旁白、对白与混音 | 演法先按 [本地配音指引](voice.md) 的角色卡和台词单执行。`--plan` 的 `localGuide` 指向该文档。对白分支用 `dev:dialogue-systems`，混音查 `dev:audio-design`。合成另用已授权的声音工具，脚本只查资料 |
+| 配乐、环境、音效与混音 | `dev:audio-design` 负责通道、音乐变化、声音变体和音量避让。先按 `localGuide` 读[游戏声音](audio.md)，按[工具选择](audio.md#选工具与制作文件)制作。有宿主规则时先看可移植性，实时效果转离线处理 |
+| 配音、旁白与对白 | [角色和台词单](voice.md)按上下文选句、固定音色试演。混合任务的 `voiceGuide` 补充表演指引。对白分支用 `dev:dialogue-systems`。声音工具另按授权使用，脚本只查资料 |
 | 三维、网页界面及反馈 | `blender:blender-image-to-3d` 建模，`three:threejs-performance` 排查帧率，`threegame:threejs-aaa-vfx-builder` 特效，`web:game-ui-frontend` 界面，`game3a:game-feel` 镜头反馈 |
 | 已有工程、试玩、白屏、发布前复核 | `open:opengame`、`omg:ohmygame` 按工程选择。`craft:gamedev-craft-loading` 查启动，`craft:gamedev-craft-playtesting` 设计复测，`dev:web-game-playtest` 和 `web:game-playtest` 走浏览器，`anth:webapp-testing` 处理自动化，`studio:test-evidence-review` 核实证据 |
 

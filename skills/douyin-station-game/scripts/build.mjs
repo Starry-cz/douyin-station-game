@@ -1,10 +1,11 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { Script } from 'node:vm';
+import { readBank, makeMixer } from './audio.mjs';
 
 const [source, dest, ...options] = process.argv.slice(2);
 function usage(){
-  console.error('用法  node scripts/build.mjs <玩法.js> <输出/index.html> [--sprite 名称=图片路径]... [--pixelfx 同名素材=图集.json]... [--sfx 事件=音效.wav]... [--replace]\n音效事件可选 start、scrub、burst、pulse');
+  console.error('用法  node scripts/build.mjs <玩法.js> <输出/index.html> [--sprite 名称=图片路径]... [--pixelfx 同名素材=图集.json]... [--sfx 事件=音效.wav]... [--audio 项目/audio.json] [--replace]\n音效事件可选 start、scrub、burst、pulse');
   process.exit(2);
 }
 // 逐块读取，兼容 fmt 与 data 之间的附加信息，不依赖固定 44 字节头。
@@ -30,9 +31,14 @@ const images = Object.create(null);
 const sheets = Object.create(null);
 const sounds = Object.create(null);
 let replace = false;
+let bank;
 for(let i=0;i<options.length;i++){
   if (options[i]==='--replace'){replace=true;continue}
   const flag=options[i];
+  if(flag==='--audio'){
+    if(bank||!options[i+1])usage();
+    bank=readBank(options[++i]);continue;
+  }
   if (flag!=='--sprite'&&flag!=='--sfx'&&flag!=='--pixelfx') usage();
   const pair=/^([a-zA-Z][a-zA-Z_0-9]*)=(.+)$/.exec(options[++i]||'');
   if (!pair) usage();
@@ -81,9 +87,15 @@ if(Object.keys(sheets).length){
 // 仅对显式声明的玩法内嵌弹性轮廓，其他项目的产物不变。
 const ring = /^\/\/ @soft-ring[ \t]*\r?$/m.test(game)
   ? readFileSync(new URL('../assets/soft-ring.js', import.meta.url),'utf8')+'\n' : '';
-const html = template.replace('/* SPRITE_MAP */', () => JSON.stringify(sprites))
-  .replace('/* SFX_MAP */', () => JSON.stringify(sounds))
-  .replace('/* INSERT_GAME */', () => ring + fxSource + game);
+bank??={cues:Object.create(null),clips:[]};
+for(const [key,data] of Object.entries(sounds)){
+  if(bank.cues[key])throw Error('音效事件重复 '+key);
+  bank.cues[key]={bus:'sfx',indices:[bank.clips.push(data)-1],gain:1,cooldownMs:0};
+}
+// 无音源的项目不内嵌播放器。字幕作为数据进入内联 script，不能闭合标签。
+const mixer=bank.clips.length?'('+makeMixer.toString()+')('+JSON.stringify(bank).replaceAll('<','\\u003c')+',AudioEngine)':'null';
+const parts={SPRITE_MAP:JSON.stringify(sprites),MIXER:mixer,INSERT_GAME:ring+fxSource+game};
+const html=template.replace(/\/\* (SPRITE_MAP|MIXER|INSERT_GAME) \*\//g,(_,k)=>parts[k]);
 new Script(html.split('<script>')[1].split('</script>')[0], { filename: source });
 if (resolve(source) === resolve(dest)) throw Error('请将产物与源码分开');
 mkdirSync(dirname(resolve(dest)), { recursive: true });

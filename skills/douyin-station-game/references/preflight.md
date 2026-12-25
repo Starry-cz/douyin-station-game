@@ -8,7 +8,7 @@
 
 **分清上传与投稿。** 按[官网使用说明](https://creator.douyin.com/doubridge/interact_bridge_cli/install.md)，受托查询的 `list --json` 涉及云端作品，按说明展示最近至多 10 项。处理完成不表示已投稿，看不到同名也不能排除旧稿。按作品标识、版本、实际投稿状态核对，有歧义保留 `alreadySubmitted: null`。本地预检无需查询账号。
 
-2026-12-24 核对的[官方 CLI 版本](https://creator.douyin.com/doubridge/interact_bridge_cli/latest/VERSION)和[配套资料版本](https://creator.douyin.com/doubridge/interact_bridge_cli/skill/latest/VERSION)均为 **1.3.0**。本地脚本只读文件，不联网自动更新。首次核查或投稿前按[官方指引](https://creator.douyin.com/doubridge/portal/guide)复查版本。版本不同或无法验证时仍可跑旧规则找问题，但要标注落差，不能宣称当前规则全部通过。
+2026-12-24 核对的[官方 CLI 版本](https://creator.douyin.com/doubridge/interact_bridge_cli/latest/VERSION)和[配套资料版本](https://creator.douyin.com/doubridge/interact_bridge_cli/skill/latest/VERSION)均为 **1.3.0**。2026-12-25 复核两个版本端点均为 **1.3.1**。本次补核[音频章节](audio.md#小站与浏览器)，其他预检项仍沿用 1.3.0 基线。本地脚本只读文件，不联网自动更新。首次核查或投稿前按[官方指引](https://creator.douyin.com/doubridge/portal/guide)复查版本。版本不同或无法验证时仍可跑旧规则找问题，但要标注落差，不能宣称当前规则全部通过。
 
 核查依据为[官方资料包 1.3.0](https://lf-douyin-game-fe.douyinstatic.com/obj/venus/douyin_interact_bridge_cli/release/skill/releases/1.3.0/douyin-interact-bridge-skill.zip)中的下列章节。版本路径以[官方发布脚本](https://creator.douyin.com/doubridge/interact_bridge_cli/skill/install.ps1)为准。只读公开资料无需执行安装器。具备正式使用条件后，按[平台对接](platform.md)读取对应版本本地文档。规则变化时一起复核脚本参数、比较符、测试和本说明。
 
@@ -63,6 +63,11 @@ python scripts/preflight.py "产物/作品.zip" --draft "资料/draft.json" --sa
 - 根目录核对 `game.js`、`game.json`、`project.config.json`，后两项为 JSON 对象。查方向、横屏 Feed 按钮配置、分包根路径和对应入口。无法读取、加密、重复或不规范路径按本地风险阻断。只读 ZIP，不执行包中代码。源目录和 HTML 的大小不能代替 ZIP 实测。
 - 素材随包提供，检查硬编码的网络地址，离线启动再遍历全部关键画面。疑似外部加载按待核处理，需排除注释、已移除的依赖等情况。静态扫描不覆盖动态拼接、完整模块图、JS 语法或运行时行为。CLI 和宿主检测仍须另做。
 - 不在正式包保留 WOFF2。WebP 可能在平台编译时被剔除，透明图用 PNG，不透明图可用 JPG。OGG 与 WAV 要检查交付格式，正式音频用有权使用的 44.1 kHz MP3。运行时合成与效果处理按 `common.runtime-audio` 核对，不能用本地播放成功推断通过。
+
+### 音频检查的边界
+
+- 报告 `audioRules` 标注 1.3.1，`metrics.mp3RatesHz` 列出可识别采样率的文件数，`metrics.mp3Unverified` 是待复核数。脚本最多取每个 MP3 开头 64 KiB，跳过可识别的 ID3 标签，检查连续两帧。采样率不符、标签过大或无法确认时，正式产物列待核。WAV、OGG 等提醒转码，检查最终包别带母带。
+- 运行时合成与效果 API 只做静态线索检查。正式产物疑点待核，本地预演只提示。变量间接调用、字符串、压缩混淆和二进制可能误报或漏检。用官方 `check` 核查转换产物。最后按[听音验收](audio.md#听音验收)验证实际播放，尤其是宿主开声滑入推荐页、切页、离屏、回前台和用户关声。
 
 ## 检查结果怎么用
 

@@ -12,6 +12,9 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 CHECKER = Path(__file__).resolve().with_name("preflight.py")
 MIB = 1024 * 1024
 ROOT = {"game.js": b"void 0;", "game.json": b"{}", "project.config.json": b"{}"}
+# 仅造帧头与等长空字节供静态测试，不能拿来测试实际声音。
+FRAME_44 = b"\xff\xfb\x90\0" + bytes(417-4)
+FRAME_48 = b"\xff\xfb\x94\0" + bytes(384-4)
 
 
 def png(width, height):
@@ -121,6 +124,85 @@ class PreflightTests(unittest.TestCase):
         self.assertFalse((self.base / "outside.js").exists())
         self.zip.write_bytes(b"not a zip")
         self.check("BLOCK")
+
+    def test_mp3_prefix_and_tags(self):
+        # ID3 占 128 个内容字节，其中故意插入错采样率的伪帧头。
+        tag = b"ID3\x04\0\x10\0\0\x01\0"
+        footer = b"3DI" + tag[3:]
+        padded = b"\xff\xfb\x92\0" + bytes(418-4)
+        vbr = b"\xff\xfb\xa0\0" + bytes(522-4)
+        self.package({**ROOT, "音效.MP3": FRAME_44 * 2,
+                      "音乐.mp3": tag + FRAME_48[:128] + footer + padded + vbr,
+                      "配音.mp3": b"ID3\x03\0\0\0\0\0\x05abcde" + FRAME_44 * 2})
+        data = self.check("LOCAL_OK")
+        self.assertIn("1.3.1", data["audioRules"])
+        self.assertIn("1.3.0", data["rules"])
+        self.assertEqual(data["metrics"]["mp3RatesHz"], {"44100": 3})
+        self.assertEqual(data["metrics"]["mp3Unverified"], 0)
+        self.assertEqual(data["metrics"]["zipRead"], "完成")
+        # 头部检查不能跳过剩余数据的 ZIP 完整性验证。
+        self.package({**ROOT, "long.mp3": FRAME_44*180 + b"tail-marker"}, compression=ZIP_STORED)
+        self.zip.write_bytes(self.zip.read_bytes().replace(b"tail-marker", b"tail-broken"))
+        self.assertIn("long.mp3", str(self.check("BLOCK")["errors"]))
+
+    def test_mp3_rate_and_uncertain(self):
+        # MPEG-2 64 kbps / 22.05 kHz。
+        low = b"\xff\xf3\x80\0" + bytes(208-4)
+        invalid = [b"", b"ID3", b"ID3\x04\0\0\x80\0\0\0" + 2*FRAME_44,
+                   b"ID3\x03\0\0\0\x04\0\0" + bytes(65536) + 2*FRAME_44,
+                   b"RIFF" + FRAME_44*2, FRAME_44 + FRAME_44[:-1],
+                   FRAME_48 + FRAME_44, b"\xff\xfb\x9c\0" + bytes(1000)]
+        self.package({**ROOT, "低.mp3": low*2, "高.mp3": FRAME_48*2,
+                      **{f"未知{i}.mp3": data for i, data in enumerate(invalid)}})
+        report = self.check("PENDING")
+        self.assertEqual(report["metrics"]["mp3RatesHz"], {"48000": 1, "22050": 1})
+        self.assertEqual(report["metrics"]["mp3Unverified"], len(invalid))
+        self.assertIn("48000 Hz", str(report["pending"]))
+        self.assertIn("22050 Hz", str(report["pending"]))
+        self.assertFalse(report["errors"])
+
+    def test_mp3_in_directory_and_preview(self):
+        folder = self.base / "本地"
+        folder.mkdir()
+        for name, data in {**ROOT, "录音.mp3": 2*FRAME_48, "短声.mp3": FRAME_44}.items():
+            (folder / name).write_bytes(data)
+        packaged = self.check("PENDING", folder)
+        self.assertIn("48000 Hz", str(packaged["pending"]))
+        self.assertEqual(packaged["metrics"]["mp3Unverified"], 1)
+        (folder / "index.html").write_text("<script>x.createOscillator()</script>", encoding="utf-8")
+        preview = self.check("PENDING", folder)
+        self.assertNotIn("48000 Hz", str(preview["pending"]))
+        self.assertIn("48000 Hz", str(preview["warnings"]))
+        self.assertIn("createOscillator", str(preview["warnings"]))
+
+    def test_audio_format_warnings(self):
+        self.package({**ROOT, "母带.WAV": b"RIFF", "demo.ogg": b"OggS",
+                      "test.m4a": b"", "game.js": b"let x='data:audio/ogg;base64,AA=='"})
+        report = self.check("LOCAL_OK")
+        for key in ("母带.WAV", "demo.ogg", "test.m4a", "内嵌 OGG"):
+            self.assertIn(key, str(report["warnings"]))
+
+    def test_audio_runtime_hints(self):
+        for expr in ("c.createOscillator()", "ctx?.createBiquadFilter?.()", "new StereoPannerNode(ctx)",
+                     "c.createDynamicsCompressor()", "new ConvolverNode(ctx)", "c.createWaveShaper()",
+                     "c.createDelay(0.3)"):
+            with self.subTest(expr=expr):
+                self.package({**ROOT, "game.js": b"/*\nctx.createGain()\n*/\n" + expr.encode()})
+                report = self.check("PENDING")
+                self.assertIn("game.js:4", str(report["pending"]))
+                self.assertIn("common.runtime-audio", str(report["pending"]))
+                self.assertEqual(report["officialCheck"], "未运行")
+                self.assertFalse(report["errors"])
+
+    def test_audio_playback_and_non_calls(self):
+        self.package({**ROOT, "info.json": b'{"doc":"ctx.createOscillator()"}',
+                      "game.js": b"""// c.createOscillator()
+                        /* new PannerNode(c) */
+                        let text = "new DelayNode(ctx)", help = 'x.createConvolver()';
+                        let label = `c.createStereoPanner()`, foo = {createDelay(){}};
+                        c.decodeAudioData(buf);c.createGain();c.createBufferSource();
+                        c.createAnalyser();c.resume();src.loop=true;src.start();src.stop();"""})
+        self.check("LOCAL_OK")
 
     def test_subpackage_and_remote(self):
         bundle = {**ROOT, "game.json": b'{"subPackages":[{"root":"detail"}]}'}

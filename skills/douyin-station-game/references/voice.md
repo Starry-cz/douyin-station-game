@@ -27,12 +27,19 @@
 
 | 编号与触发 | 字幕与实读 | 演法 A | 演法 B | 何时停止 |
 |---|---|---|---|---|
-| `banquet.last` · 张大爷夹走最后一块肉，玩家慢了一步 | 你不是说不吃吗？ | 明明抢赢了还装客气。“不吃”前忍住笑，尾音轻收 | 真以为对方不吃，看到对方的筷子才反应过来。“你”字短促，句尾反问 | 新菜上桌或下一局开始即止。普通失手不播 |
+| `banquet.last` · 玩家刚说过不吃，张大爷夹走最后一块肉 | 你不是说不吃吗？ | 明明抢赢了还装客气。“不吃”前忍住笑，尾音轻收 | 真以为对方不吃，看到对方的筷子才反应过来。“你”字短促，句尾反问 | 新菜上桌或下一局开始即止。普通失手不播 |
 | `results.shop` · 《放榜那天》选定跟家人出摊，母亲递来一摞衣服 | 先帮我把这件叠好。 | 刚想问成绩又咽回去。说完“先”停半拍，后半句放轻 | 忙着招呼客人。前半句快，略抬高“这件”，说完就转身 | 玩家跳过、换路线或回到选择页即止 |
 
 - **憋笑与反问**可以读同一行字。试听时遮住 A/B 标签，看能否听出关系和意图。若两版只差音量，先改重音或停顿，再录一轮。突然提高声音要落在具体字上，检查不会爆音。
 - 分开保存显示文字、实读文本、表演说明。比如显示“216 分”，实读“二百一十六分”。单查多音字、姓名、数字和缩写。按工具的实际接口转换重音、停顿和笑声，不能把导演说明读出来或印到字幕里。
 - 记录每条的 `id / speaker / event / subtitle / spoken / direction / take / file / duration / interrupt`。音频时长用实测值。以 `banquet.last.zh-CN.B.v2.wav` 这类名字区分角色事件、语种、候选和版本。项目内另存选用记录，未采用的样带、参考音频、个人信息与凭据不打进游戏或技能包。
+
+## 让角色知道自己在和谁说话
+
+1. **先查条件。** 每条记清说话人、听者、双方所知、触发时刻与有效期限。只取当下成立的候选，剧情必需信息优先，然后按情境贴合和近期播放次数选，避免紧接重复。无合适项就留白。不要用反复嘲讽奖励连续失手。参考 [Yarn Spinner 的条件选句](https://docs.yarnspinner.dev/write-yarn-scripts/advanced-scripting/saliency)和 [Valve 的动态对白方法](https://cdn.cloudflare.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf#page=62)。
+2. **用反例验台词。** 玩家没说过“不吃”，张大爷只能说“这块我可夹走啦”。玩家自己抢到时，两句都不用。新菜已经上桌时，上一句即使刚刚加载好也丢掉。调试记录事件、候选通过或跳过原因、实际台词编号，再换一条路线验证不会串场。
+3. **同一句分清两种变化。** 同场景的 A/B 试音是供人择一的候选。角色面对朋友和陌生人时，同一句话可能需要两条不同的正式录音。按[听者与说话关系](https://dev.epicgames.com/documentation/unreal-engine/using-dialogue-voices-and-waves?application_version=4.27)选择语气，不能把不同意图的样带混入随机池。
+4. **按人录、按戏听。** 每句提供上句、当前动作和下句反应，分角色录干声，再按实际分支串听。台词编号与事件编号分开，按「稳定台词编号 + 语种 + 语境 → 获准录次」绑定。记录读音表、文本修订、实测时长和通过状态。剧本改版只列新增、补录、可沿用、停用四类。复用前核对说话人、意图和听者，改字幕标点不必机械全量重录。参考 [Yarn 的台词复用](https://docs.yarnspinner.dev/write-yarn-scripts/advanced-scripting/shadow-lines)。
 
 ## 按当前工具选择做法
 
@@ -41,7 +48,7 @@
 | 目标 | 适合查阅的工具 | 操作和复听重点 |
 |---|---|---|
 | 设计新角色，多句保持同一人 | [Qwen3-TTS · Voice Design then Clone](https://github.com/QwenLM/Qwen3-TTS#voice-design-then-clone) | 先用 VoiceDesign 设计短句，选定自有或获准声音。用 Base 的 `create_voice_clone_prompt` 复用参考音频与准确文本。对照平静句和激动句，听声音是否变成另一人 |
-| 音色固定，只改情绪 | [IndexTTS2 · 推理示例](https://github.com/index-tts/index-tts) | 固定 `spk_audio_prompt`，用 `emo_audio_prompt` 与 `emo_alpha` 试情绪强弱，或在支持时使用 `use_emo_text` 与 `emo_text`。先只改一个因素，别把 2.5 的参数套给 2 |
+| 音色固定，只改情绪 | [IndexTTS2 · 推理示例](https://github.com/index-tts/index-tts) | 固定 `spk_audio_prompt`，用 `emo_audio_prompt` 与 `emo_alpha` 试情绪强弱，或在支持时使用 `use_emo_text` 与 `emo_text`。先只改一个因素。使用 2.5 的文本情绪功能前核对初始化参数 `use_qwen_emo=True`，别把两版参数混用 |
 | 句内重音、笑声、呼吸 | [CosyVoice · 各版本示例](https://github.com/QwenAudio/CosyVoice/blob/main/example.py) | 300M-Instruct 示例用 `<strong>…</strong>`，CosyVoice2 示例用 `[laughter]`，CosyVoice3 示例用 `[breath]`。先核对具体版本和调用方式。要“憋笑”时先试带笑的语气，避免笑声盖住字 |
 | 多人接话与局部语气 | [Fish Speech · S2-Pro](https://github.com/fishaudio/fish-speech#fish-audio-s2-pro) | 能用说话人标识和行内指示的版本可试 `[pause]`、`[whisper]`。先听双方有没有抢话、串声。可跳过的游戏分支按人按句导出，方便单改和打断 |
 
@@ -51,9 +58,9 @@
 
 ## 接入与实听
 
-1. **本地资源。** 制作阶段生成并审核，运行时读取本地文件。按台词编号绑定音频、字幕与触发点，参考 [Ren’Py 的语音映射](https://www.renpy.org/doc/html/voice.html)。[单文件模板](build.md#声音按事件验收)的 `--sfx` 只有四种短音效事件。剧情语音在获准的游戏项目中单独接入，不塞入循环得分事件。
-2. **静音先行。** 推荐页静音，文字提示直接读得懂。允许开声的场景在用户手势里解锁播放。捕获播放拒绝、加载和解码失败，保留字幕与操作。换说话人时标名字，字幕避开手指、安全区和选项。参考 [MDN 自动播放](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)及 [Xbox 字幕指南](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/104)。
+1. **本地资源。** 制作阶段生成并审核，运行时读取本地文件。按台词编号绑定音频、字幕与触发点，参考 [Ren’Py 的语音映射](https://www.renpy.org/doc/html/voice.html)。[单款模板](audio.md#本地单款模板)用 `--audio` 的 `voice` 事件接入已确认录音。`--sfx` 只接四种短音效。长篇项目按章加载，避免把整部剧本的录音内联。
+2. **开声与静音双验。** 静音仍能读懂文字。正式 Feed 有 BGM 就按[宿主规则](audio.md#小站与浏览器)可见时尝试播放，台词随具体事件触发。普通浏览器需要手势时再解锁。捕获播放拒绝、加载和解码失败，保留字幕与操作。换说话人时标名字，字幕避开手指、安全区和选项。参考 [MDN 自动播放](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)及 [Xbox 字幕指南](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/104)。
 3. **跟着事件走。** 先判定，再播对应台词。关键提示优先于闲聊。重复触发可轮换、限频或丢弃，过时的台词不排队。跳过、重开、切分支、切后台时停旧声，取消定时器，校验局号与事件编号后再处理延迟返回的音频。静音或配音失败不改变分数、计时、进度和选择。
-4. **混音与复听。** 人声独立控制，开口时适度压低背景，结束和打断时恢复原音量，尊重当前静音设置。需要时查 [GameDev Audio Design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/2edd54a2af7234030770e862b155057df79988be/skills/disciplines/audio-design/SKILL.md)。同一场景在手机外放和耳机上复听，查漏字、读错、表演标签外泄、音量突变、叠播与疲劳。
+4. **混音与复听。** 内部为人声单独混音，小站对外遵守宿主统一开关。开口时适度压低背景，结束和打断时恢复原音量，尊重当前静音设置。需要时查 [GameDev Audio Design](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/2edd54a2af7234030770e862b155057df79988be/skills/disciplines/audio-design/SKILL.md)。同一场景在手机外放和耳机上复听，查漏字、读错、表演标签外泄、音量突变、叠播与疲劳。
 
 交付写清「台词编号及采用版本｜实际听过的设备与片段｜字幕和声音是否同步｜连点、跳过、后台恢复和缺文件结果｜待用户确认项」。至少试一次台词尚未加载就换路线，确认旧台词不会在下一幕突然响起。

@@ -52,7 +52,7 @@ test('配音先看本地表演指引，区分写对白、画角色、做音效�
     [5,'给旁白定音色和读法'],[7,'给 NPC 做角色配音，台词要带点憋笑'],
     [7,'TTS 旁白试音'],[7,'用 Qwen3-TTS 做两版'],[7,'IndexTTS2 情绪对比'],
     [7,'CosyVoice 重音'],[9,'Fish Speech 多人对话'],[9,'voice-over for the boss'],
-    [8,'配音的字幕同步'],[11,'重开游戏后配音还在说'],[12,'听一遍角色配音']
+    [7,'给 NPC 录台词'],[8,'说话声串场'],[8,'配音的字幕同步'],[11,'重开游戏后配音还在说'],[12,'听一遍角色配音']
   ]){
     const r=plan({stage,task});
     assert.equal(r.key,'dev:audio-design',task);
@@ -61,7 +61,7 @@ test('配音先看本地表演指引，区分写对白、画角色、做音效�
   for(const [stage,task,key] of [
     [1,'为配音游戏选题','studio:brainstorm'],[4,'分支对白树','dev:dialogue-systems'],
     [6,'有旁白的最终版方案','dev:game-docs'],[7,'只画 NPC 立绘','forge:generate2dsprite'],
-    [7,'给点击搭配音效','dev:audio-design'],[11,'配音导致白屏','craft:gamedev-craft-loading'],
+    [11,'配音导致白屏','craft:gamedev-craft-loading'],
     [11,'配音测试报告','studio:test-evidence-review']
   ]){
     const r=plan({stage,task});
@@ -72,6 +72,27 @@ test('配音先看本地表演指引，区分写对白、画角色、做音效�
   assert.equal(result.status,0);
   const {localGuide}=JSON.parse(result.stdout);
   assert.ok((await readFile(new URL('../'+localGuide,import.meta.url),'utf8')).length>0);
+});
+
+test('音乐、拟音、故障和混合任务指向实际可用的本地方法，不混淆其他阶段',async()=>{
+  for(const [stage,task] of [[5,'游戏音乐设计'],[6,'BGM 无缝循环'],[7,'给 NPC 做脚步声'],
+    [7,'给点击搭配音效'],[7,'给主角配音乐'],[8,'SFX'],[8,'音频混音'],[9,'adaptive music'],
+    [8,'Phaser 碰撞音效'],[8,'游戏没声'],[8,'爆汁声'],[10,'连击时环境声叠播'],[11,'爆汁音效不跟手'],[11,'人声被 BGM 盖住'],[12,'检查音效']]){
+    const r=plan({stage,task});
+    assert.equal(r.key,'dev:audio-design',task);
+    assert.equal(r.localGuide,'references/audio.md',task);
+    assert.equal(r.voiceGuide,task.includes('人声')?'references/voice.md':undefined,task);
+  }
+  assert.equal(plan({stage:11,task:'旁白被音乐盖住'}).voiceGuide,'references/voice.md');
+  assert.equal(plan({stage:6,task:'只对音乐游戏做方案评审'}).key,'studio:design-review');
+  assert.equal(plan({stage:6,task:'为音乐游戏写策划案'}).key,'dev:game-docs');
+  assert.equal(plan({stage:5,task:'BGM 和台词混音'}).voiceGuide,'references/voice.md');
+  assert.equal(plan({stage:1,task:'音乐游戏选题'}).key,'studio:brainstorm');
+  assert.equal(plan({stage:7,task:'捏一个带耳机的 NPC 立绘'}).key,'forge:generate2dsprite');
+  assert.equal(plan({stage:11,task:'开声音就白屏'}).key,'craft:gamedev-craft-loading');
+  assert.equal(plan({stage:11,task:'音效验收报告'}).key,'studio:test-evidence-review');
+  const r=JSON.parse(cli('--stage','5','--task','BGM 过渡','--plan').stdout);
+  assert.ok((await readFile(new URL('../'+r.localGuide,import.meta.url),'utf8')).length>0);
 });
 
 test('来源限定名优先，引用文件仍在指定技能内',()=>{

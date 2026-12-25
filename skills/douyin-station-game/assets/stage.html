@@ -135,6 +135,17 @@ if(embedded.length){
  }));
  main.style.visibility='';last=performance.now();paused=document.hidden;
 }
+const AudioEngine=window.AudioContext||window.webkitAudioContext;
+const mixer=/* MIXER */;
+let enabled=false,musicId=null;
+function sfx(id){
+ if(mixer?.isMusic(id)&&!paused&&!feed&&!over)musicId=id;
+ if(!enabled||paused||feed||over||!mixer)return Promise.resolve(false);
+ return mixer.play(id);
+}
+// 字幕与音频是否成功解码无关，由玩法按剧情决定何时显示和隐藏。
+api.audio={play:sfx,stop(id){if(id===musicId)musicId=null;mixer?.stop(id)},level:(bus,gain)=>mixer?.level(bus,gain),
+ caption:id=>mixer?.caption(id)??null};
 /* INSERT_GAME */
 const game=makeGame(api), key='winter.'+game.id+'.v1.';
 document.documentElement.dataset.tone=game.tone;
@@ -160,44 +171,20 @@ const Platform={
   window.addEventListener('pageshow',()=>fn(document.hidden));
  }
 };
-const samples=Object.entries(/* SFX_MAP */), AudioEngine=window.AudioContext||window.webkitAudioContext;
-const clips=new Map(),voices=new Map();
-$('sound').hidden=!samples.length||!AudioEngine;
-let best=Number(Platform.read('score',0))||0, enabled=!$('sound').hidden&&Platform.read('fx','1')==='1';
-let ac,master,audioEpoch=0;
+$('sound').hidden=!mixer||!AudioEngine;
+$('sound').setAttribute('aria-label','声音');
+let best=Number(Platform.read('score',0))||0;
+enabled=!$('sound').hidden&&Platform.read('fx','1')==='1';
 function enableAudio(){
- if(!enabled||paused)return;
- try{
-  if(!ac){
-   ac=new AudioEngine();
-   master=ac.createGain();master.gain.value=.35;master.connect(ac.destination);
-   for(const [kind,encoded] of samples){
-    const bytes=Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
-    clips.set(kind,ac.decodeAudioData(bytes.buffer).catch(()=>{console.error('音效解码失败 '+kind);return null}));
-   }
-  }
-  if(ac.state==='suspended')ac.resume().catch(()=>{});
- }catch{enabled=false;$('sound').hidden=true}
+ if(!enabled||paused||feed||!mixer)return;
+ if(!mixer.enable()){enabled=false;showSound();return}
+ if(musicId)sfx(musicId);
 }
-// 每类音效至多播放一份。切后台、静音或重开时，尚未解码的旧触摸也一起作废。
-function stopAudio(){
- audioEpoch++;
- for(const src of voices.values())src.stop();
- voices.clear();
-}
-async function sfx(kind){
- if(!enabled||paused||feed||!clips.has(kind)||voices.has(kind))return;
- const epoch=audioEpoch,then=performance.now(),buffer=await clips.get(kind);
- if(!buffer||epoch!==audioEpoch||performance.now()-then>250||voices.has(kind))return;
- const src=ac.createBufferSource();
- src.buffer=buffer;src.connect(master);voices.set(kind,src);
- src.onended=()=>{src.disconnect();if(voices.get(kind)===src)voices.delete(kind)};
- src.start();
-}
+function stopAudio(){musicId=null;mixer?.clear()}
 function showSound(){$('sound').setAttribute('aria-pressed',String(enabled))}
 $('sound').onclick=()=>{
  enabled=!enabled;Platform.write('fx',+enabled);showSound();
- if(enabled){enableAudio();sfx('start')}else stopAudio();
+ if(enabled){enableAudio();sfx('start')}else mixer?.clear();
 };
 showSound();
 function setText(id,s){if($(id).textContent!==String(s))$(id).textContent=s}
@@ -279,7 +266,7 @@ function effects(dt){
 }
 function finish(){
  if(over)return;
- cancel();over=true;running=false;
+ cancel();over=true;running=false;stopAudio();
  const prev=best;best=Math.max(prev,score);Platform.write('score',best);
  const {rank,detail,challenge}=game.result(score);
  setText('label',game.name+'  ·  30 秒挑战');setText('total',score+' 分');
@@ -297,7 +284,7 @@ $('copy').onclick=async()=>{
 };
 $('shot').onclick=()=>{setText('notice','用手机截屏键，留住这张成绩卡');$('manual').hidden=true};
 function reset(){
- stopAudio();cancel();score=combo=peak=time=0;lastHit=-2;seconds=30;running=over=demo=false;previewAt=null;
+ cancel();stopAudio();score=combo=peak=time=0;lastHit=-2;seconds=30;running=over=demo=false;previewAt=null;
  fx=[];words=[];flash=0;last=performance.now();$('sound').disabled=false;
  main.classList.remove('done');$('cover').hidden=$('enter').hidden=true;game.reset();hud();draw(0);
 }
@@ -317,10 +304,11 @@ $('again').onclick=()=>{if(over)reset()};
 // 仅模拟本地浏览器的场景往返。正式工程用宿主生命周期确认切页，不把按钮请求当成切页成功。
 function changeScene(nextFeed){
  if(feed===nextFeed||over||paused)return;
- stopAudio();pointer=null;game.cancel();
+ pointer=null;game.cancel();mixer?.hold(nextFeed);
  // 预演动画可以继续，挑战的倒计时、判分相位和游戏进度保持不变。
  if(nextFeed)detailFrame=frame;else frame=detailFrame;
  feed=nextFeed;demo=false;previewAt=null;last=performance.now();
+ if(!feed&&running)enableAudio();
  fx=[];words=[];flash=0;sceneUI();hud();draw(0);
 }
 // 指针进入按钮与画布共用下方的单击判定，仅保留键盘 / 辅助技术触发的 click。
@@ -387,8 +375,8 @@ field.oncontextmenu=e=>{if(!feed)e.preventDefault()};
 window.addEventListener('blur',cancel);
 Platform.lifecycle(hidden=>{
  paused=hidden;last=performance.now();cancel();
- if(ac&&hidden){stopAudio();ac.suspend().catch(()=>{})}
- if(ac&&!hidden&&enabled)ac.resume().catch(()=>{});
+ mixer?.hold(hidden||feed);
+ if(!hidden&&!feed&&running)enableAudio();
 });
 window.addEventListener('pointerup',e=>{if(feed&&e.pointerId===pointer?.id)cancel()});
 function layout(){
@@ -411,7 +399,7 @@ else motion.addListener?.(changeMotion);
 window.render_game_to_text=()=>JSON.stringify({id:game.id,mode:feed?'feed':over?'result':running?'playing':'ready',
  paused,score,combo,peak,seconds,best,enabled,held:!!pointer,demo,previewAt,elapsed:time,
  visual:{reduced,particles:fx.length,flash,labels:words.length},
- soundStatus:!samples.length?'no-samples':!AudioEngine?'unsupported':'configured',stats:game.stats()});
+ soundStatus:!mixer?'no-samples':!AudioEngine?'unsupported':'configured',stats:game.stats()});
 layout();reset();window.addEventListener('resize',layout);
 requestAnimationFrame(loop);
 })();

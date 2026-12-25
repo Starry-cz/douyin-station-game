@@ -207,6 +207,13 @@ const check=(ok,label)=>{assert.ok(ok,label);report.tests.push(label)};
    await dragStart(.33,.55);await dragMove(.47,.42);
    await wait(1400);await dragEnd();const done=await state();
    check(done.mode==='result'&&done.seconds===0&&done.best===done.score,'30 秒结算并记录最高分');
+   // 加速游戏时钟不会加速 CSS 入场动画。等结算卡停稳再量触摸区，避免把缩放中间帧当作最终尺寸。
+   const settled=page.evaluate(async()=>{
+    const entry=document.getElementById('card')?.getAnimations?.().filter(a=>a.animationName==='appear')||[];
+    await Promise.all(entry.map(a=>a.finished));
+    return true;
+   });
+   assert.ok(await Promise.race([settled,delay(1800,false,{ref:false})]),'结算卡入场动画未完成');
    await capture('03-result');
    for(const id of ['again','copy','shot']){
     const r=await locator(id).boundingBox();
